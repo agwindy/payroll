@@ -521,6 +521,7 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
       <div style="display:flex;gap:8px">
         <button class="iconbtn" data-themebtn onclick="toggleTheme()">☀️</button>
         <button class="iconbtn" onclick="openCatatan()">📋</button>
+        <button class="iconbtn" onclick="openPositionManager()" title="Kelola jabatan">⚙️</button>
         <button class="iconbtn" onclick="openEmpSheet()">＋</button>
       </div>
     </div>
@@ -801,8 +802,12 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
 <div id="toasts"></div>
 <script>
 /* ================= STATE & DATA ================= */
-const DEFAULT_DB={employees:[],payrolls:[],rewardAudits:[],expenses:[],attendance:[],holidays:[],shifts:[],performanceHistory:[],dailyNotes:[],settings:{workDays:26,izinAmount:0,sakitAmount:0,tkAmount:0,locked:false,globalPIC:'',globalPICLocked:false,lockEnabled:false,lockPin:'',showSignature:true}};
+const DEFAULT_DB={employees:[],payrolls:[],rewardAudits:[],expenses:[],attendance:[],holidays:[],shifts:[],performanceHistory:[],dailyNotes:[],positions:['Operator','Pengawas','Office Boy','Manager'],settings:{workDays:26,izinAmount:0,sakitAmount:0,tkAmount:0,locked:false,globalPIC:'',globalPICLocked:false,lockEnabled:false,lockPin:'',showSignature:true}};
 let db=JSON.parse(JSON.stringify(DEFAULT_DB));
+const DEFAULT_POSITIONS=['Operator','Pengawas','Office Boy','Manager'];
+function getPositions(){return normalizePositions(db.positions)}
+function normalizePositions(list){const out=[];(Array.isArray(list)?list:[]).forEach(p=>{const n=String(p||'').trim();if(n&&!out.includes(n))out.push(n)});if(!out.length)DEFAULT_POSITIONS.forEach(p=>out.push(p));(db.employees||[]).forEach(e=>{if(e.position&&!out.includes(e.position))out.push(e.position)});return out}
+let posEditIdx=-1;
 let supabaseClient=null,currentUser=null,appReady=false,bootPromise=null;
 let screenStack=[],curTab='beranda';
 let wiz={step:1,empId:null,editId:null,abs:{izin:0,sakit:0,tk:0},q:''};
@@ -869,7 +874,7 @@ function getSupabaseClient(){if(supabaseClient)return supabaseClient;const u=Str
 async function loadDB(){const sb=getSupabaseClient();const{data:ss}=await sb.auth.getSession();currentUser=ss.session?.user||null;if(!currentUser){showApp(false);return false}
   const{data,error}=await sb.from('app_state').select('data').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;
   if(!data){await sb.from('app_state').insert({user_id:currentUser.id,data:DEFAULT_DB})}
-  else{db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),data.data||{});db.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)),db.settings||{})}
+  else{db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),data.data||{});db.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)),db.settings||{});db.positions=normalizePositions(db.positions)}
   showApp(true);return true}
 let saving=Promise.resolve();
 function saveDB(){const snap=JSON.parse(JSON.stringify(db));saving=saving.then(()=>getSupabaseClient().from('app_state').upsert({user_id:currentUser.id,data:snap,updated_at:new Date().toISOString()},{onConflict:'user_id'})).catch(e=>toast('Gagal menyimpan: '+e.message,'err'));return saving}
@@ -1173,7 +1178,7 @@ function handleRestore(ev){const f=ev.target.files[0];if(!f)return;const r=new F
     confirmModal('Restore Data?','Seluruh data saat ini akan diganti dengan isi file backup. Lanjutkan?','Restore',()=>doRestore(inc));
   }catch(e){toast('File tidak valid: '+e.message,'err')}};
   r.readAsText(f);ev.target.value=''}
-function doRestore(inc){db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),inc);saveDB().then(()=>{alert('Data berhasil direstore.');renderAll()})}
+function doRestore(inc){db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),inc);db.positions=normalizePositions(db.positions);saveDB().then(()=>{alert('Data berhasil direstore.');renderAll()})}
 function clearAllData(){if(lockActive()){toast('🔒 Nonaktifkan kunci dulu.','warn');return}
   confirmModal('Hapus Semua Data?','Seluruh karyawan, payroll, pengeluaran, dan pengaturan akan dihapus permanen.','Hapus Semua',()=>doClearAll())}
 function doClearAll(){db=JSON.parse(JSON.stringify(DEFAULT_DB));saveDB().then(()=>{alert('Semua data telah dihapus.');renderAll()})}
@@ -1229,11 +1234,11 @@ function renderBeranda(){const cm=currentMonth();
   const today=new Date().toISOString().slice(0,10);
   $('stExp').textContent=rupiah(sum(db.expenses.filter(e=>e.date===today).map(e=>e.amount)));
   $('quickStats').innerHTML=[['👥','Karyawan',act.length],['🧾','Payroll',pays.length],['💵','Gaji pokok',rupiah(salary)],['💰','Gaji diterima',rupiah(received)]].map(x=>`<div class="card"><div class="k">${x[0]} ${x[1]}</div><div class="v num">${x[2]}</div></div>`).join('');
-  const positions=['Operator','Pengawas','Office Boy','Manager'];
+  const positions=getPositions();
   const cnts=positions.map(p=>db.employees.filter(e=>e.position===p).length);
   const max=Math.max(1,...cnts);
   const cols=['#12a37e','#0e8a6b','#2bb892','#0b6e55'];
-  $('posChart').innerHTML=positions.map((p,i)=>`<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%"><b style="font-size:12px">${cnts[i]}</b><div style="width:70%;max-width:42px;height:${Math.max(4,Math.round(cnts[i]/max*82))}%;background:linear-gradient(180deg,${cols[i]}cc,${cols[i]});border-radius:8px 8px 3px 3px"></div><span style="font-size:10.5px;color:var(--muted);font-weight:700">${p}</span></div>`).join('');
+  $('posChart').innerHTML=positions.map((p,i)=>`<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%"><b style="font-size:12px">${cnts[i]}</b><div style="width:70%;max-width:42px;height:${Math.max(4,Math.round(cnts[i]/max*82))}%;background:linear-gradient(180deg,${cols[i%cols.length]}cc,${cols[i%cols.length]});border-radius:8px 8px 3px 3px"></div><span style="font-size:10.5px;color:var(--muted);font-weight:700">${p}</span></div>`).join('');
   $('paySummary').innerHTML=`<div class="rrow"><span>Gaji bulanan</span><b class="num">${rupiah(salary)}</b></div><div class="rrow"><span>Total potongan</span><b class="num">${rupiah(cut)}</b></div><div class="rrow"><span>Gaji diterima</span><b class="num" style="color:var(--green-d)">${rupiah(received)}</b></div><div class="rrow"><span>Transaksi ${formatMonthYear(per)}</span><b>${pays.length}</b></div>`;
   let warn='';
   const paysCM=db.payrolls.filter(p=>p.period===cm);
@@ -1250,8 +1255,17 @@ function renderBeranda(){const cm=currentMonth();
     return `<div class="b" style="cursor:pointer" onclick="trendTap(${i})"><div class="bv">${t.v>0?(t.v/1e6).toFixed(1):''}</div><div class="bar ${t.m===cm?'now':''}" style="height:${Math.max(4,Math.round(t.v/max2*100))}%"></div><div class="m">${ml}</div></div>`}).join('')}
 
 /* ================= KARYAWAN ================= */
+/* ================= JABATAN KUSTOM ================= */
+function openPositionManager(){posEditIdx=-1;renderPositionManager()}
+function renderPositionManager(){const list=getPositions();openSheet(`<h3>Kelola Jabatan</h3><div class="notice2 info">Jabatan tersimpan di akun ini dan langsung muncul di form karyawan, filter tab Karyawan, dan grafik beranda.</div><div style="display:flex;gap:8px;margin-bottom:14px"><input class="inp" id="posNew" placeholder="Nama jabatan baru, mis. Kasir" style="flex:1" onkeydown="if(event.key==='Enter')addPosition()"><button class="btn pri sm" onclick="addPosition()">＋ Tambah</button></div><div id="posList">${list.map((p,i)=>{const n=db.employees.filter(e=>e.position===p).length;return posEditIdx===i?`<div class="lcard" style="margin-bottom:10px"><input class="inp" id="posEditInput" value="${esc(p)}" style="flex:1;min-height:44px" onkeydown="if(event.key==='Enter')savePositionEdit(${i})"><button class="btn pri sm" onclick="savePositionEdit(${i})">Simpan</button><button class="btn sec sm" onclick="cancelPositionEdit()">Batal</button></div>`:`<div class="lcard" style="margin-bottom:10px"><div class="grow"><div class="nm">${esc(p)}</div><div class="mt">${n} karyawan</div></div><button class="mini" title="Ubah jabatan" onclick="startPositionEdit(${i})">✏️</button><button class="rowdel" title="Hapus jabatan" onclick="deletePosition(${i})">🗑</button></div>`}).join('')||'<div class="empty">Belum ada jabatan.</div>'}</div><button class="btn sec" onclick="closeSheet()">Selesai</button>`);setTimeout(()=>{const el=$('posNew');if(el)el.focus()},100)}
+function addPosition(){const inp=$('posNew');const name=(inp?.value||'').trim();if(!name){toast('Masukkan nama jabatan dulu.','warn');return}if(getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}db.positions=getPositions();db.positions.push(name);saveDB();renderPositionManager();renderEmployees();renderBeranda();toast('Jabatan "'+name+'" ditambahkan.')}
+function startPositionEdit(i){posEditIdx=i;renderPositionManager();setTimeout(()=>{const el=$('posEditInput');if(el){el.focus();el.select()}},50)}
+function cancelPositionEdit(){posEditIdx=-1;renderPositionManager()}
+function savePositionEdit(i){const old=getPositions()[i];const inp=$('posEditInput');const name=(inp?.value||'').trim();if(!old)return;if(!name){toast('Nama jabatan tidak boleh kosong.','warn');return}if(name!==old&&getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}if(name!==old){db.positions=getPositions();db.positions[i]=name;db.employees.forEach(e=>{if(e.position===old)e.position=name});if(empFilter===old)empFilter=name;if(histPos===old)histPos=name;if(repPos===old)repPos=name;saveDB()}posEditIdx=-1;renderPositionManager();renderEmployees();renderBeranda();if(curTab==='riwayat')renderHistory();if(curTab==='laporan')renderReport();toast('Jabatan diubah menjadi "'+name+'".')}
+function deletePosition(i){const name=getPositions()[i];if(!name)return;const used=db.employees.filter(e=>e.position===name).length;if(used){toast('Jabatan "'+name+'" masih dipakai '+used+' karyawan. Pindahkan dulu jabatannya.','warn');return}confirmModal('Hapus Jabatan?','Jabatan "'+name+'" akan dihapus. Jabatan ini tidak dipakai karyawan mana pun.','Hapus',()=>{db.positions=getPositions().filter(p=>p!==name);saveDB();renderPositionManager();renderEmployees();renderBeranda();toast('Jabatan "'+name+'" dihapus.')})}
+function quickAddPosition(){const v=prompt('Nama jabatan baru:');if(v===null)return;const name=v.trim();if(!name){toast('Nama jabatan tidak boleh kosong.','warn');return}if(getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}db.positions=getPositions();db.positions.push(name);saveDB();const sel=$('ePosition');if(sel){sel.innerHTML=getPositions().map(p=>`<option ${p===name?'selected':''}>${esc(p)}</option>`).join('');sel.value=name}renderEmployees();renderBeranda();toast('Jabatan "'+name+'" ditambahkan.')}
 function renderEmployees(){const q=($('empSearch').value||'').toLowerCase();
-  const positions=[...new Set(db.employees.map(e=>e.position))];
+  const positions=getPositions();
   $('empChips').innerHTML=chipsHTML([{v:'',l:'Semua'},...positions.map(p=>({v:p,l:p}))],empFilter,'setEmpFilter');
   const list=db.employees.filter(e=>e.name.toLowerCase().includes(q)&&(!empFilter||e.position===empFilter)).sort((a,b)=>a.name.localeCompare(b.name,'id'));
   $('empCount').textContent=list.length+' data';
@@ -1281,7 +1295,7 @@ function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
     <input type="file" id="ePhotoGal" accept="image/*" style="display:none" onchange="handleEmpPhoto(this)">
   </div>
   <div class="field"><label>Nama lengkap *</label><input class="inp" id="eName" value="${esc(e.name||'')}" placeholder="Nama karyawan"><div class="ferr" id="eNameErr"></div></div>
-  <div class="field"><label>Jabatan *</label><select class="inp" id="ePosition">${['Operator','Pengawas','Office Boy','Manager'].map(p=>`<option ${e.position===p?'selected':''}>${p}</option>`).join('')}</select></div>
+  <div class="field"><label>Jabatan *</label><select class="inp" id="ePosition">${getPositions().map(p=>`<option ${e.position===p?'selected':''}>${esc(p)}</option>`).join('')}</select><button class="btn sec sm" type="button" style="margin-top:8px" onclick="quickAddPosition()">＋ Jabatan baru</button></div>
   <div class="field"><label>Gaji pokok</label><input class="inp money" id="eSalary" inputmode="numeric" value="${e.salary?rupiah(e.salary):''}" placeholder="Rp 0"></div>
   <div class="field"><label>Tanggal lahir</label><input type="date" class="inp" id="eBirth" value="${e.birthDate||''}"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
