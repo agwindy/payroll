@@ -34,14 +34,14 @@ button{cursor:pointer;border:0;background:none}
 .num{font-variant-numeric:tabular-nums}
 /* ---------- SHELL ---------- */
 .app{max-width:none;margin:0;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 10px;background:var(--bg)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 10px;background:var(--bg)}
 .topbar .ttl{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .topbar .sub{font-size:14px;color:var(--muted);margin-top:2px}
 .iconbtn{width:46px;height:46px;min-width:46px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;padding:0;color:var(--text);box-shadow:var(--shadow)}
-.screen{display:none;padding:6px 0 20px;animation:pgin .25s ease}
+.screen{display:none;padding:6px 12px 20px;animation:pgin .25s ease}
 .screen.on{display:block}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.backrow{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:0 16px}
+.backrow{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .backrow .ttl{font-size:26px;font-weight:800}
 /* ---------- CARDS ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
@@ -258,7 +258,7 @@ html[data-theme="dark"] .rtotal b{color:#4ade80}
 @media(max-width:380px){
   .topbar .ttl{font-size:22px}
   .backrow .ttl{font-size:22px}
-  .screen{padding-left:0;padding-right:0}
+  .screen{padding-left:12px;padding-right:12px}
   .card{padding:14px}
   .lcard{padding:12px 13px;gap:11px}
   .lcard .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -279,7 +279,7 @@ html[data-theme="dark"] .rtotal b{color:#4ade80}
 /* umum: nama & nominal kartu tidak pernah memecah layout */
 .lcard .nm,.lcard .mt{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* tombol aksi melayang (wizard) */
-.sticky-act{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));max-width:none;margin:0 auto;padding:14px 16px 10px;background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:24}
+.sticky-act{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));max-width:none;margin:0 auto;padding:14px 12px 10px;background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:24}
 .rowdel{width:42px;height:42px;min-width:42px;border-radius:13px;background:var(--red-bg);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;padding:0}
 .mini{width:42px;height:42px;min-width:42px;border-radius:13px;background:var(--gray-bg);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;padding:0}
 .notice2{border-radius:14px;padding:12px 15px;font-size:13px;font-weight:600;line-height:1.5;margin-bottom:12px}
@@ -369,8 +369,8 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
   #s-beranda>div:nth-child(7){grid-area:ring;min-height:230px}
   #s-beranda>div:nth-child(8){grid-area:st2}
   #s-beranda>div:nth-child(9){grid-area:chart}
-  #posChart{justify-content:space-evenly}
-  #posChart>div>div:first-child{max-width:64px}
+  
+  
   /* struk slip tidak terlalu lebar */
   .rcpt{max-width:520px;margin:0 auto}
   /* FAB mengikuti lebar konten */
@@ -503,7 +503,7 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
     <div class="stat2" id="quickStats" style="margin-top:12px"></div>
     <div class="card" style="margin-top:12px">
       <div style="font-weight:800;margin-bottom:6px">Distribusi Karyawan</div>
-      <div id="posChart" style="display:flex;align-items:flex-end;gap:12px;height:150px;padding-top:6px"></div>
+      <div id="posChart" style="display:flex;flex-direction:column;gap:10px;padding-top:6px"></div>
     </div>
     <div class="card" style="margin-top:12px">
       <div style="font-weight:800;margin-bottom:2px">Ringkasan Payroll</div>
@@ -911,7 +911,7 @@ async function sendResetLink(){try{
   if(!email){toast('Masukkan alamat email.','warn');return}
   showLoading(true);
   await getSupabaseClient().auth.resetPasswordForEmail(email,{redirectTo:location.href});
-  hideLoadingSoft();alert('Tautan reset telah dikirim. Cek email Anda (cek juga folder spam).');
+  hideLoadingSoft();toast('Tautan reset telah dikirim. Cek email Anda (cek juga folder spam).');
   setAuthMode('login');
  }catch(e){hideLoadingSoft();authErr(e)}}
 async function updatePasswordNew(){try{
@@ -921,7 +921,7 @@ async function updatePasswordNew(){try{
   showLoading(true);
   await getSupabaseClient().auth.updateUser({password:p});
   recoveryMode=false;
-  alert('Kata sandi berhasil diubah. Silakan masuk.');
+  toast('Kata sandi berhasil diubah. Silakan masuk.');
   await getSupabaseClient().auth.signOut().catch(()=>{});
   hideLoadingSoft();setAuthMode('login');
  }catch(e){hideLoadingSoft();authErr(e)}}
@@ -933,10 +933,10 @@ async function signIn(){try{
   try{if($('authRemember')?.checked)localStorage.setItem('spbu_email',$('authEmail').value.trim());else localStorage.removeItem('spbu_email')}catch(_){}
   showLoading(true);await getSupabaseClient().auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});toast('Login berhasil. Selamat datang!','ok');await boot()}catch(e){showLoading(false);authErr(e)}}
 async function signUp(){try{const p=$('signupPassword').value,c=$('signupPasswordConfirm').value;const s=$('authSetup');if(p.length<6){s.textContent='Password minimal 6 karakter.';s.classList.add('on');return}if(p!==c){s.textContent='Password tidak cocok.';s.classList.add('on');return}
-  await getSupabaseClient().auth.signUp({email:$('signupEmail').value.trim(),password:p});alert('Akun berhasil dibuat. Silakan masuk.');setAuthMode('login')}catch(e){authErr(e)}}
+  await getSupabaseClient().auth.signUp({email:$('signupEmail').value.trim(),password:p});toast('Akun berhasil dibuat. Silakan masuk.');setAuthMode('login')}catch(e){authErr(e)}}
 function authErr(e){const m=String(e?.message||e);
   toast(/invalid login/i.test(m)?'Login gagal. Email atau kata sandi salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m,'err');
-  alert(/invalid login/i.test(m)?'Login Gagal. Email atau kata sandi salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m);const s=$('authSetup');s.textContent=/invalid login/i.test(m)?'Email atau password salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m;s.classList.add('on')}
+  const s=$('authSetup');s.textContent=/invalid login/i.test(m)?'Email atau password salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m;s.classList.add('on')}
 async function signOut(){await getSupabaseClient().auth.signOut();currentUser=null;appReady=false;showApp(false)}
 function bootOnce(){if(!bootPromise)bootPromise=boot().finally(()=>bootPromise=null);return bootPromise}
 async function boot(){
@@ -971,16 +971,16 @@ function openPinModal(mode){pinMode=mode;const t=$('pinTitle'),d=$('pinDesc');
   $('pinInput').value='';$('pinModal').classList.add('on');setTimeout(()=>$('pinInput').focus(),100)}
 function handlePinOk(){const v=$('pinInput').value.trim();
   if(!/^\d{6}$/.test(v)){toast('PIN harus 6 digit.','warn');return}
-  if(pinMode==='lock-enable'){if(!verifyPin(v)){alert('PIN salah. Silakan coba lagi.');return}closeModal('pinModal');setPeriodLock(true)}
-  else if(pinMode==='lock-disable'){if(!verifyPin(v)){alert('PIN salah. Silakan coba lagi.');return}closeModal('pinModal');setPeriodLock(false)}
-  else if(pinMode==='change-old'){if(!verifyPin(v)){alert('PIN lama salah. Silakan coba lagi.');return}closeModal('pinModal');openPinModal('change-new')}
-  else if(pinMode==='change-new'){db.settings.lockPin=hashPin(v);saveDB().then(()=>{closeModal('pinModal');alert('PIN baru berhasil tersimpan.');renderSettings()})}
-  else{if(!verifyPin(v)){alert('PIN salah. Silakan coba lagi.');return}closeModal('pinModal');const fn=pendingAction;pendingAction=null;if(fn)fn()}}
+  if(pinMode==='lock-enable'){if(!verifyPin(v)){toast('PIN salah. Silakan coba lagi.','err');return}closeModal('pinModal');setPeriodLock(true)}
+  else if(pinMode==='lock-disable'){if(!verifyPin(v)){toast('PIN salah. Silakan coba lagi.','err');return}closeModal('pinModal');setPeriodLock(false)}
+  else if(pinMode==='change-old'){if(!verifyPin(v)){toast('PIN lama salah. Silakan coba lagi.','err');return}closeModal('pinModal');openPinModal('change-new')}
+  else if(pinMode==='change-new'){db.settings.lockPin=hashPin(v);saveDB().then(()=>{closeModal('pinModal');toast('PIN baru berhasil tersimpan.');renderSettings()})}
+  else{if(!verifyPin(v)){toast('PIN salah. Silakan coba lagi.','err');return}closeModal('pinModal');const fn=pendingAction;pendingAction=null;if(fn)fn()}}
 function askTogglePeriodLock(){const on=$('swLock').classList.contains('on');if(!on&&!db.settings.lockPin){toast('Buat PIN dulu.','warn');return}openPinModal(on?'lock-disable':'lock-enable')}
-function setPeriodLock(v){db.settings.lockEnabled=v;saveDB().then(()=>{alert(v?'Kunci periode berhasil diaktifkan.':'Kunci periode dinonaktifkan.');renderSettings();renderHistory()})}
-function createPinFirst(){const v=$('newPinFirst').value.trim();if(!/^\d{6}$/.test(v)){toast('PIN harus 6 digit.','warn');return}db.settings.lockPin=hashPin(v);saveDB().then(()=>{alert('PIN berhasil tersimpan.');renderSettings()})}
+function setPeriodLock(v){db.settings.lockEnabled=v;saveDB().then(()=>{toast(v?'Kunci periode berhasil diaktifkan.':'Kunci periode dinonaktifkan.');renderSettings();renderHistory()})}
+function createPinFirst(){const v=$('newPinFirst').value.trim();if(!/^\d{6}$/.test(v)){toast('PIN harus 6 digit.','warn');return}db.settings.lockPin=hashPin(v);saveDB().then(()=>{toast('PIN berhasil tersimpan.');renderSettings()})}
 function resetPin(){confirmModal('Reset PIN?','Reset PIN akan menonaktifkan kunci periode. Lanjutkan?','Reset PIN',()=>doResetPin())}
-function doResetPin(){db.settings.lockPin='';db.settings.lockEnabled=false;saveDB().then(()=>{alert('PIN direset.');renderSettings()})}
+function doResetPin(){db.settings.lockPin='';db.settings.lockEnabled=false;saveDB().then(()=>{toast('PIN direset.');renderSettings()})}
 
 /* ================= PIC ================= */
 const globalPIC=()=>db.settings.globalPIC||'';
@@ -993,9 +993,9 @@ function renderSettings(){$('swLock').classList.toggle('on',!!db.settings.lockEn
   $('btnUnlockPIC').style.display=locked?'flex':'none';
   $('picBadge').style.display=pic?'inline-block':'none';$('picBadgeName').textContent=pic;
   $('swSig').classList.toggle('on',db.settings.showSignature!==false)}
-function toggleSignature(){db.settings.showSignature=!(db.settings.showSignature!==false);saveDB().then(()=>{renderSettings();alert(db.settings.showSignature?'Tanda tangan digital diaktifkan.':'Tanda tangan digital dimatikan — slip & laporan hanya menampilkan garis kosong.')})}
+function toggleSignature(){db.settings.showSignature=!(db.settings.showSignature!==false);saveDB().then(()=>{renderSettings();toast(db.settings.showSignature?'Tanda tangan digital diaktifkan.':'Tanda tangan digital dimatikan — slip & laporan hanya menampilkan garis kosong.')})}
 function setGlobalPIC(lock){if(lock){const p=$('globalPIC').value;if(!p){toast('Pilih penanggung jawab dulu.','warn');return}db.settings.globalPIC=p;db.settings.globalPICLocked=true}else{db.settings.globalPIC='';db.settings.globalPICLocked=false}
-  saveDB().then(()=>{alert(lock?'Penanggung jawab berhasil dikunci.':'Kunci penanggung jawab dibuka.');renderSettings()})}
+  saveDB().then(()=>{toast(lock?'Penanggung jawab berhasil dikunci.':'Kunci penanggung jawab dibuka.');renderSettings()})}
 
 /* ================= DATA OPS ================= */
 function saveEmployeeFromSheet(){const id=$('eId').value,name=$('eName').value.trim(),pos=$('ePosition').value,salary=raw($('eSalary').value),trainingSalary=raw($('eTrainingSalary')?.value),status=$('eStatus').value||'Aktif';
@@ -1008,11 +1008,11 @@ function saveEmployeeFromSheet(){const id=$('eId').value,name=$('eName').value.t
   const extra={birthDate:$('eBirth').value,gender:$('eGender').value,marital:$('eMarital').value,phone:$('ePhone').value.trim(),email:$('eEmail').value.trim(),address:$('eAddress').value.trim()};
   if(id){const e=db.employees.find(x=>x.id===id);Object.assign(e,{name,position:pos,salary,trainingSalary,status,photo},extra)}
   else db.employees.push(Object.assign({id:crypto.randomUUID(),name,position:pos,salary,trainingSalary,kasbon:0,status,photo},extra));
-  saveDB();closeSheet();renderEmployees();renderBeranda();alert('Data karyawan berhasil disimpan.')}
+  saveDB();closeSheet();renderEmployees();renderBeranda();toast('Data karyawan berhasil disimpan.')}
 function deleteEmployee(id){const e=db.employees.find(x=>x.id===id);if(!e)return;
   if(lockActive()){toast('🔒 Nonaktifkan kunci dulu.','warn');return}
   confirmModal('Hapus Karyawan?','Data "'+e.name+'" akan dihapus permanen dan tidak dapat dikembalikan.','Hapus',()=>{
-    requestPinForAction(()=>{db.employees=db.employees.filter(x=>x.id!==id);saveDB();renderEmployees();renderBeranda();alert('Data karyawan telah dihapus.')},'Masukkan PIN untuk menghapus.')})}
+    requestPinForAction(()=>{db.employees=db.employees.filter(x=>x.id!==id);saveDB();renderEmployees();renderBeranda();toast('Data karyawan telah dihapus.')},'Masukkan PIN untuk menghapus.')})}
 const lockActive=()=>!!(db.settings.lockEnabled&&db.settings.lockPin);
 function recalcKasbonChain(empId){if(!empId)return;const chain=db.payrolls.filter(p=>p.employeeId===empId).sort((a,b)=>String(a.period).localeCompare(String(b.period)));let carry=0;
   chain.forEach((p,idx)=>{if(idx===0){if(p.kasbonOld===undefined)p.kasbonOld=Number(p.kasbon)||0;if(p.kasbonNew===undefined)p.kasbonNew=0;carry=Number(p.kasbonOld)||0}
@@ -1028,11 +1028,11 @@ function savePayrollWizard(){const eid=wiz.empId,period=$('wPeriod').value;if(!e
   const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:raw($('wKasbon').value),kasbonNew:raw($('wKasbonNew').value),kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
-  alert('Payroll berhasil tersimpan.');
+  toast('Payroll berhasil tersimpan.');
   wiz.step=1;wiz.empId=null;wiz.editId=null;
   renderWizard();renderBeranda();if(curTab==='riwayat')renderHistory()}
 function deletePayroll(id){const r=db.payrolls.find(p=>p.id===id);if(!r)return;if(!guardPeriod(r.period))return;
-  confirmModal('Hapus Payroll?','Payroll '+r.name+' periode '+formatMonthYear(r.period)+' akan dihapus permanen.','Hapus',()=>requestPinForAction(()=>{const r2=db.payrolls.find(p=>p.id===id);const eid=r2?.employeeId;db.payrolls=db.payrolls.filter(p=>p.id!==id);if(eid)recalcKasbonChain(eid);saveDB();renderHistory();renderBeranda();alert('Payroll telah dihapus.')},'Masukkan PIN untuk menghapus.'))}
+  confirmModal('Hapus Payroll?','Payroll '+r.name+' periode '+formatMonthYear(r.period)+' akan dihapus permanen.','Hapus',()=>requestPinForAction(()=>{const r2=db.payrolls.find(p=>p.id===id);const eid=r2?.employeeId;db.payrolls=db.payrolls.filter(p=>p.id!==id);if(eid)recalcKasbonChain(eid);saveDB();renderHistory();renderBeranda();toast('Payroll telah dihapus.')},'Masukkan PIN untuk menghapus.'))}
 function saveExpenseFromSheet(){const xid=$('xId').value;const date=$('xDate').value;
   if(xid){
     const rec=db.expenses.find(x=>x.id===xid);if(!rec)return;
@@ -1040,7 +1040,7 @@ function saveExpenseFromSheet(){const xid=$('xId').value;const date=$('xDate').v
     const desc=document.querySelector('.xdesc').value.trim(),amt=raw(document.querySelector('.xamt').value);
     if(!desc||!amt){toast('Keterangan & nominal wajib diisi.','warn');return}
     Object.assign(rec,{date,description:desc,amount:amt});
-    saveDB();closeSheet();renderExpenses();renderBeranda();alert('Pengeluaran berhasil diperbarui.');return}
+    saveDB();closeSheet();renderExpenses();renderBeranda();toast('Pengeluaran berhasil diperbarui.');return}
   const descs=[...document.querySelectorAll('.xdesc')],amts=[...document.querySelectorAll('.xamt')];
   if(!date){toast('Tanggal wajib diisi.','warn');return}
   let saved=0,valid=true;
@@ -1050,11 +1050,11 @@ function saveExpenseFromSheet(){const xid=$('xId').value;const date=$('xDate').v
     db.expenses.push({id:crypto.randomUUID(),date,category:'Lain-lain',description:desc,amount:amt,createdAt:new Date().toISOString()});saved++});
   if(!valid){toast('Ada baris belum lengkap.','warn');return}
   if(!saved){toast('Isi minimal satu baris.','warn');return}
-  saveDB();closeSheet();renderExpenses();renderBeranda();alert(saved+' pengeluaran berhasil disimpan.')}
+  saveDB();closeSheet();renderExpenses();renderBeranda();toast(saved+' pengeluaran berhasil disimpan.')}
 function deleteExpense(id){const r=db.expenses.find(x=>x.id===id);
   if(r&&!guardPeriod(String(r.date).slice(0,7)))return;
   confirmModal('Hapus Pengeluaran?','Transaksi ini akan dihapus permanen dan tidak dapat dikembalikan.','Hapus',()=>{
-    requestPinForAction(()=>{db.expenses=db.expenses.filter(x=>x.id!==id);saveDB();renderExpenses();renderBeranda();alert('Pengeluaran telah dihapus.')},'Masukkan PIN untuk menghapus.')})}
+    requestPinForAction(()=>{db.expenses=db.expenses.filter(x=>x.id!==id);saveDB();renderExpenses();renderBeranda();toast('Pengeluaran telah dihapus.')},'Masukkan PIN untuk menghapus.')})}
 function raRenderEmpList(editRec){const box=$('rEmpList');if(!box)return;
   const date=$('rDate')?.value||new Date().toISOString().slice(0,10);
   const per=String(date).slice(0,7);
@@ -1077,7 +1077,7 @@ function saveRaFromSheet(){const date=$('rDate').value,amt=raw($('rAmount').valu
     const dup=db.rewardAudits.find(x=>x.employeeId===rec.employeeId&&String(x.date).slice(0,7)===date.slice(0,7)&&x.id!==id);
     if(dup){toast('Reward audit '+rec.employeeName+' periode '+formatMonthYear(date.slice(0,7))+' sudah terinput — tidak bisa dobel.','err');return}
     Object.assign(rec,{date,amount:amt,description:'Reward Audit'});
-    saveDB();closeSheet();renderReward();alert('Reward audit berhasil disimpan.');return}
+    saveDB();closeSheet();renderReward();toast('Reward audit berhasil disimpan.');return}
   const picked=[...document.querySelectorAll('#rEmpList .payrow.on')].map(x=>x.getAttribute('data-eid')).filter(Boolean);
   if(!picked.length){toast('Pilih minimal satu karyawan.','warn');return}
   const per=date.slice(0,7);const skipped=[];let saved=0;
@@ -1085,11 +1085,11 @@ function saveRaFromSheet(){const date=$('rDate').value,amt=raw($('rAmount').valu
     if(db.rewardAudits.some(x=>x.employeeId===eid&&String(x.date).slice(0,7)===per)){skipped.push(e.name);return}
     db.rewardAudits.push({id:crypto.randomUUID(),employeeId:eid,employeeName:e.name,employeePosition:e.position,date,amount:amt,description:'Reward Audit',createdAt:new Date().toISOString()});saved++});
   saveDB();closeSheet();renderReward();
-  if(skipped.length)alert(saved+' reward tersimpan. Dilewati (sudah terinput): '+skipped.join(', '));
-  else alert(saved+' reward audit berhasil disimpan.')}
+  if(skipped.length)toast(saved+' reward tersimpan. Dilewati (sudah terinput): '+skipped.join(', '));
+  else toast(saved+' reward audit berhasil disimpan.')}
 function deleteRa(id){const r=db.rewardAudits.find(x=>x.id===id);if(r&&!guardPeriod(String(r.date).slice(0,7)))return;
   confirmModal('Hapus Reward Audit?','Data ini akan dihapus permanen dan tidak dapat dikembalikan.','Hapus',()=>{
-    requestPinForAction(()=>{db.rewardAudits=db.rewardAudits.filter(x=>x.id!==id);saveDB();renderReward();alert('Data reward audit telah dihapus.')},'Masukkan PIN.')})}
+    requestPinForAction(()=>{db.rewardAudits=db.rewardAudits.filter(x=>x.id!==id);saveDB();renderReward();toast('Data reward audit telah dihapus.')},'Masukkan PIN.')})}
 /* catatan & absensi per karyawan */
 function editNoteEntry(nid,empId){const n=db.dailyNotes.find(x=>x.id===nid);if(!n)return;
   $('nId').value=n.id;$('nDate').value=n.date||'';$('nType').value=n.type||'kasbon';
@@ -1115,16 +1115,16 @@ function showAbsDetail(aid){const r=db.performanceHistory.find(x=>x.id===aid);if
   $('infoModal').classList.add('on')}
 function saveNote(empId,type){const nid=$('nId')?.value;const date=$('nDate').value,amt=raw($('nAmount').value),note=$('nNote').value.trim();
   if(!date||!amt){toast('Tanggal & nominal wajib diisi.','warn');return}
-  if(nid){const n=db.dailyNotes.find(x=>x.id===nid);if(n)Object.assign(n,{date,type,amount:amt,note});alert('Catatan berhasil diperbarui.')}
-  else{db.dailyNotes.push({id:crypto.randomUUID(),employeeId:empId,date,type,amount:amt,note,createdAt:new Date().toISOString()});alert('Catatan berhasil ditambahkan.')}
+  if(nid){const n=db.dailyNotes.find(x=>x.id===nid);if(n)Object.assign(n,{date,type,amount:amt,note});toast('Catatan berhasil diperbarui.')}
+  else{db.dailyNotes.push({id:crypto.randomUUID(),employeeId:empId,date,type,amount:amt,note,createdAt:new Date().toISOString()});toast('Catatan berhasil ditambahkan.')}
   saveDB();openEmpDetail(empId,'catatan')}
-function deleteNote(id,empId){db.dailyNotes=db.dailyNotes.filter(n=>n.id!==id);saveDB();openEmpDetail(empId,'catatan');alert('Catatan telah dihapus.')}
+function deleteNote(id,empId){db.dailyNotes=db.dailyNotes.filter(n=>n.id!==id);saveDB();openEmpDetail(empId,'catatan');toast('Catatan telah dihapus.')}
 function saveAbs(empId){const aid=$('aId')?.value;const date=$('aDate').value,status=$('aStatus').value,note=$('aNote').value.trim();
   if(!date){toast('Tanggal wajib diisi.','warn');return}
-  if(aid){const r=db.performanceHistory.find(x=>x.id===aid);if(r)Object.assign(r,{date,status,note});alert('Absensi berhasil diperbarui.')}
-  else{db.performanceHistory.push({id:crypto.randomUUID(),employeeId:empId,date,status,note,createdAt:new Date().toISOString()});alert('Absensi berhasil ditambahkan.')}
+  if(aid){const r=db.performanceHistory.find(x=>x.id===aid);if(r)Object.assign(r,{date,status,note});toast('Absensi berhasil diperbarui.')}
+  else{db.performanceHistory.push({id:crypto.randomUUID(),employeeId:empId,date,status,note,createdAt:new Date().toISOString()});toast('Absensi berhasil ditambahkan.')}
   saveDB();openEmpDetail(empId,'absensi')}
-function deleteAbs(id,empId){db.performanceHistory=db.performanceHistory.filter(r=>r.id!==id);saveDB();openEmpDetail(empId,'absensi');alert('Absensi telah dihapus.')}
+function deleteAbs(id,empId){db.performanceHistory=db.performanceHistory.filter(r=>r.id!==id);saveDB();openEmpDetail(empId,'absensi');toast('Absensi telah dihapus.')}
 const ABS_LABEL={izin:'Izin',sakit:'Sakit',alpha:'Alpha',terlambat:'Terlambat',skorsing:'Skorsing'};
 function hariTxt(d){const dt=new Date(String(d||'').slice(0,10)+'T00:00:00');
   if(isNaN(dt.getTime()))return '';
@@ -1184,22 +1184,23 @@ function applyCropSave(){const img=$('cropImg');const{natW,natH,baseW,baseH,rati
   catch(e){toast('Gagal memproses foto.','err')}}
 
 /* ================= BACKUP ================= */
-function backupData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-payroll-spbu.json';a.click();URL.revokeObjectURL(a.href);alert('File backup berhasil diunduh.')}
+function backupData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-payroll-spbu.json';a.click();URL.revokeObjectURL(a.href);toast('File backup berhasil diunduh.')}
 function handleRestore(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const inc=JSON.parse(r.result);if(!Array.isArray(inc.employees)||!Array.isArray(inc.payrolls))throw new Error('Format tidak valid');
     if(lockActive()){toast('🔒 Nonaktifkan kunci dulu.','warn');return}
     confirmModal('Restore Data?','Seluruh data saat ini akan diganti dengan isi file backup. Lanjutkan?','Restore',()=>doRestore(inc));
   }catch(e){toast('File tidak valid: '+e.message,'err')}};
   r.readAsText(f);ev.target.value=''}
-function doRestore(inc){db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),inc);db.positions=normalizePositions(db.positions);saveDB().then(()=>{alert('Data berhasil direstore.');renderAll()})}
+function doRestore(inc){db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),inc);db.positions=normalizePositions(db.positions);saveDB().then(()=>{toast('Data berhasil direstore.');renderAll()})}
 function clearAllData(){if(lockActive()){toast('🔒 Nonaktifkan kunci dulu.','warn');return}
   confirmModal('Hapus Semua Data?','Seluruh karyawan, payroll, pengeluaran, dan pengaturan akan dihapus permanen.','Hapus Semua',()=>doClearAll())}
-function doClearAll(){db=JSON.parse(JSON.stringify(DEFAULT_DB));saveDB().then(()=>{alert('Semua data telah dihapus.');renderAll()})}
+function doClearAll(){db=JSON.parse(JSON.stringify(DEFAULT_DB));saveDB().then(()=>{toast('Semua data telah dihapus.');renderAll()})}
 </script>
 <script>
 /* ================= CHIPS BUILDER ================= */
 async function buildStaticChips(){}
-function chipsHTML(list,cur,fn){return list.map(v=>`<button class="chip ${v.v===cur?'on':''}" onclick="${fn}('${v.v}')">${v.l}</button>`).join('')}
+function escJs(s){return String(s??'').replace(/&/g,'&amp;').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+function chipsHTML(list,cur,fn){return list.map(v=>`<button class="chip ${v.v===cur?'on':''}" onclick="${fn}('${escJs(v.v)}')">${esc(v.l)}</button>`).join('')}
 function resolvePeriod(v){return v==='__cur__'?currentMonth():v}
 function periodLabel(v){return v==='__cur__'?formatMonthYear(currentMonth()):formatMonthYear(v)}
 /* ==== TANDA TANGAN DIGITAL (inisial bergaya) ==== */
@@ -1220,7 +1221,7 @@ function periodSelectHTML(cur,fn){const cm=currentMonth();const ps=periods();
 /* ================= BERANDA ================= */
 let _trend=[];
 function trendTap(i){const t=_trend[i];if(!t)return;
-  alert(formatMonthYear(t.m)+'\n\nGaji diterima : '+rupiah(t.v)+'\nJumlah payroll : '+t.c+' data')}
+  openSheet(`<h3>${formatMonthYear(t.m)}</h3><div class="rrow"><span>Gaji diterima</span><b class="num">${rupiah(t.v)}</b></div><div class="rrow"><span>Jumlah payroll</span><b>${t.c} data</b></div>`)}
 function greetNow(){const h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam'}
 function renderBeranda(){const cm=currentMonth();
   const gs=$('greetSub');if(gs)gs.textContent=greetNow()+' · '+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1251,7 +1252,7 @@ function renderBeranda(){const cm=currentMonth();
   const cnts=positions.map(p=>db.employees.filter(e=>e.position===p).length);
   const max=Math.max(1,...cnts);
   const cols=['#12a37e','#0e8a6b','#2bb892','#0b6e55'];
-  $('posChart').innerHTML=positions.map((p,i)=>`<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%"><b style="font-size:12px">${cnts[i]}</b><div style="width:70%;max-width:42px;height:${Math.max(4,Math.round(cnts[i]/max*82))}%;background:linear-gradient(180deg,${cols[i%cols.length]}cc,${cols[i%cols.length]});border-radius:8px 8px 3px 3px"></div><span style="font-size:10.5px;color:var(--muted);font-weight:700">${p}</span></div>`).join('');
+  $('posChart').innerHTML=positions.map((p,i)=>{const w=cnts[i]?Math.max(8,Math.round(cnts[i]/max*100)):0;return `<div style="display:flex;align-items:center;gap:10px"><div style="width:104px;min-width:104px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(p)}">${esc(p)}</div><div style="flex:1;height:16px;background:var(--green-soft);border-radius:999px;overflow:hidden"><div style="height:100%;width:${w}%;background:${cols[i%cols.length]};border-radius:999px"></div></div><b style="min-width:26px;text-align:right;font-size:13px">${cnts[i]}</b></div>`}).join('');
   $('paySummary').innerHTML=`<div class="rrow"><span>Gaji bulanan</span><b class="num">${rupiah(salary)}</b></div><div class="rrow"><span>Total potongan</span><b class="num">${rupiah(cut)}</b></div><div class="rrow"><span>Gaji diterima</span><b class="num" style="color:var(--green-d)">${rupiah(received)}</b></div><div class="rrow"><span>Transaksi ${formatMonthYear(per)}</span><b>${pays.length}</b></div>`;
   let warn='';
   const paysCM=db.payrolls.filter(p=>p.period===cm);
@@ -1389,7 +1390,7 @@ function renderWizard(){const cm=currentMonth();
   $('wp1').classList.toggle('on',wiz.step>=1);$('wp2').classList.toggle('on',wiz.step>=2);$('wp3').classList.toggle('on',wiz.step>=3);
   if(wiz.step===1){
     $('wizBody').innerHTML=`
-      <input class="inp" id="wizSearch" placeholder="Cari nama / jabatan karyawan" value="${wiz.q||''}" oninput="wiz.q=this.value;renderWizList()" style="margin-bottom:12px">
+      <input class="inp" id="wizSearch" placeholder="Cari nama / jabatan karyawan" value="${esc(wiz.q||'')}" oninput="wiz.q=this.value;renderWizList()" style="margin-bottom:12px">
       <div id="wizList"></div>
       <div style="text-align:center;color:var(--muted);font-size:12.5px;padding:14px 10px 90px">Ketuk kartu untuk memilih, lalu geser: <b>kanan ⟶ lanjut</b> · <b style="color:var(--red)">kiri ⟵ batal</b><br><span style="font-size:11.5px">Kartu bertanda <b>"Sudah"</b>: kanan diblokir, kiri = batalkan input</span></div>`;
     renderWizList();
@@ -1501,7 +1502,7 @@ function openAbsenAmounts(){openSheet(`<h3>Nominal potongan absen</h3>
   <div class="field"><label>Sakit</label><input class="inp money" id="sSakit" inputmode="numeric" value="${db.settings.sakitAmount?rupiah(db.settings.sakitAmount):''}"></div>
   <div class="field"><label>Tanpa keterangan</label><input class="inp money" id="sTk" inputmode="numeric" value="${db.settings.tkAmount?rupiah(db.settings.tkAmount):''}"></div>
   <button class="btn pri" onclick="saveAbsenAmounts()">Simpan</button>`)}
-function saveAbsenAmounts(){db.settings.izinAmount=raw($('sIzin').value);db.settings.sakitAmount=raw($('sSakit').value);db.settings.tkAmount=raw($('sTk').value);saveDB();closeSheet();alert('Nominal potongan absen berhasil disimpan.')}
+function saveAbsenAmounts(){db.settings.izinAmount=raw($('sIzin').value);db.settings.sakitAmount=raw($('sSakit').value);db.settings.tkAmount=raw($('sTk').value);saveDB();closeSheet();toast('Nominal potongan absen berhasil disimpan.')}
 
 /* ================= RIWAYAT ================= */
 function renderHistory(){const list0=db.payrolls.slice().sort((a,b)=>b.period.localeCompare(a.period)||a.name.localeCompare(b.name,'id'));
@@ -2129,7 +2130,7 @@ async function shareBlobPDF(buildFn,title,text){try{const r=await buildFn();if(!
   const blob=r.doc.output('blob');
   if(isAppleMobile()){openShareSheetBlob(blob,r.name,title,text);return}
   const f=new File([blob],r.name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title,text});alert('PDF berhasil dibagikan.');return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title,text});toast('PDF berhasil dibagikan.');return}catch(e){if(e&&e.name==='AbortError')return}}
   saveBlobFile(blob,r.name)}catch(e){if(e&&e.name==='AbortError')return;toast('Gagal: '+(e?.message||e),'err')}}
 
 async function buildSlipPdf(p){return htmlToPdfA4(slipHTMLforPdf(p),'Slip Gaji ('+p.name+') '+formatMonthYear(p.period)+'.pdf',true,600)}
@@ -2150,7 +2151,7 @@ async function exportSlipZip(){const p=db.payrolls.find(x=>x.id===slipSelId);if(
   const list=db.payrolls.filter(x=>x.period===p.period);if(!list.length)return;
   try{showLoading(true);await ensureJsZip();const zip=new JSZip();
     for(const q of list){const r=await buildSlipPdf(q);zip.file('Slip Gaji ('+q.name+') '+formatMonthYear(q.period)+'.pdf',r.doc.output('arraybuffer'))}
-    const zb=await zip.generateAsync({type:'blob'});saveBlobFile(zb,'Slip Gaji '+formatMonthYear(p.period)+'.zip');alert('File ZIP berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}finally{showLoading(false)}}
+    const zb=await zip.generateAsync({type:'blob'});saveBlobFile(zb,'Slip Gaji '+formatMonthYear(p.period)+'.zip');toast('File ZIP berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}finally{showLoading(false)}}
 async function ensureJsPdf(){if(window.jspdf&&window.jspdf.jsPDF)return;
   await loadJsOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
   try{await loadJsOnce('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js')}catch(_){}
@@ -2230,13 +2231,13 @@ function deletePeriodPayrolls(){if(!repFilter){toast('Pilih periode dulu.','warn
   if(!guardPeriod(resolvePeriod(repFilter)))return;
   confirmModal('Hapus Semua Payroll?','Seluruh payroll '+periodLabel(repFilter)+' ('+cnt+' data) akan dihapus permanen.','Hapus Semua',()=>requestPinForAction(()=>{const ids=[...new Set(db.payrolls.filter(p=>p.period===resolvePeriod(repFilter)).map(p=>p.employeeId))];
     db.payrolls=db.payrolls.filter(p=>p.period!==resolvePeriod(repFilter));ids.forEach(recalcKasbonChain);
-    saveDB().then(()=>{repFilter='';renderReport();renderBeranda();alert('Semua payroll periode tersebut telah dihapus.')})},'Masukkan PIN untuk menghapus.'))}
+    saveDB().then(()=>{repFilter='';renderReport();renderBeranda();toast('Semua payroll periode tersebut telah dihapus.')})},'Masukkan PIN untuk menghapus.'))}
 function deletePeriodRa(){if(!raFilter){toast('Pilih periode dulu.','warn');return}
   const cnt=db.rewardAudits.filter(r=>String(r.date).slice(0,7)===resolvePeriod(raFilter)).length;
   if(!cnt){toast('Tidak ada data.','warn');return}
   if(!guardPeriod(resolvePeriod(raFilter)))return;
   confirmModal('Hapus Semua Reward?','Seluruh reward audit '+periodLabel(raFilter)+' ('+cnt+' data) akan dihapus permanen.','Hapus Semua',()=>requestPinForAction(()=>{db.rewardAudits=db.rewardAudits.filter(r=>String(r.date).slice(0,7)!==resolvePeriod(raFilter));
-    saveDB().then(()=>{raFilter='';renderReward();alert('Semua reward periode tersebut telah dihapus.')})},'Masukkan PIN untuk menghapus.'))}
+    saveDB().then(()=>{raFilter='';renderReward();toast('Semua reward periode tersebut telah dihapus.')})},'Masukkan PIN untuk menghapus.'))}
 function raHTML(){const rows=db.rewardAudits.filter(r=>!raFilter||String(r.date).slice(0,7)===resolvePeriod(raFilter)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   if(!rows.length)return null;
   const total=rows.reduce((s,r)=>s+(+r.amount||0),0);const pic=globalPIC()||'Ricky Wahyudi';
@@ -2256,8 +2257,8 @@ async function buildRaPdf(){await loadSpbuIllu();const rows=db.rewardAudits.filt
     rows:rows.map((r,i)=>[String(i+1),r.employeeName,r.employeePosition,r.description||'-',rupiah(r.amount)]),
     foot:['TOTAL REWARD AUDIT',rupiah(tot)],pic:globalPIC()||'Ricky Wahyudi',bw:raBW,
     fileName:'Laporan Reward Audit SPBU 3417603 ('+(raFilter?periodLabel(raFilter):'Semua Periode')+').pdf'})}
-async function downloadRaPdf(){try{const r=await buildRaPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);alert('Laporan reward audit berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}}
-async function downloadReportPdf(){try{const r=await buildReportPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);alert('Laporan gaji berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}}
+async function downloadRaPdf(){try{const r=await buildRaPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan reward audit berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}}
+async function downloadReportPdf(){try{const r=await buildReportPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan gaji berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}}
 async function shareReportPdf(){await shareBlobPDF(buildReportPdf,'Laporan Gaji SPBU 3417603','Laporan gaji karyawan')}
 
 /* ================= TABLE PDF NATIVE (tanpa html2canvas) ================= */
@@ -2435,7 +2436,7 @@ async function buildExpensesPdf(){await loadSpbuIllu();const rows=expRowsView();
     foot:['TOTAL PENGELUARAN',rupiah(tot)],pic:globalPIC()||'Ricky Wahyudi',bw:expBW,
     fileName:'Laporan Pengeluaran SPBU 3417603 ('+mode+')'+(_fl?' [Filter '+_fl+']':'')+'.pdf'})}
 async function shareExpensesPdf(){await shareBlobPDF(buildExpensesPdf,'Laporan Pengeluaran - SPBU 3417603','Laporan pengeluaran SPBU 3417603')}
-async function downloadExpensesPdf(){try{const r=await buildExpensesPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);alert('Laporan pengeluaran berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}}
+async function downloadExpensesPdf(){try{const r=await buildExpensesPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan pengeluaran berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}}
 
 /* ================= WIZARD FIXES ================= */
 function wizAbs(t,d){wiz.abs[t]=Math.max(0,(wiz.abs[t]||0)+d);const m={izin:'wIzin',sakit:'wSakit',tk:'wTk'};if($(m[t]))$(m[t]).textContent=wiz.abs[t];wizCalcBox()}
@@ -2462,7 +2463,7 @@ function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=s.p
   const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
-  alert('Payroll berhasil tersimpan.');
+  toast('Payroll berhasil tersimpan.');
   wiz={step:1,empId:null,editId:null,abs:{izin:0,sakit:0,tk:0},snap:null,q:''};
   renderWizard();renderBeranda();if(curTab==='riwayat')renderHistory()}
 
