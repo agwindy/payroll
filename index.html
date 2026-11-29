@@ -808,6 +808,9 @@ const DEFAULT_POSITIONS=['Operator','Pengawas','Office Boy','Manager'];
 function getPositions(){return normalizePositions(db.positions)}
 function normalizePositions(list){const out=[];(Array.isArray(list)?list:[]).forEach(p=>{const n=String(p||'').trim();if(n&&!out.includes(n))out.push(n)});if(!out.length)DEFAULT_POSITIONS.forEach(p=>out.push(p));(db.employees||[]).forEach(e=>{if(e.position&&!out.includes(e.position))out.push(e.position)});return out}
 let posEditIdx=-1;
+function effectiveSalary(e){if(!e)return 0;return (e.status==='Training'&&Number(e.trainingSalary)>0)?Number(e.trainingSalary):Number(e.salary)||0}
+function statusBadgeClass(s){return s==='Aktif'?'ok':s==='Training'?'wait':'lock'}
+function toggleTrainingField(){const v=$('eStatus')?.value;const w=$('eTrainingWrap');if(w)w.style.display=v==='Training'?'block':'none'}
 let supabaseClient=null,currentUser=null,appReady=false,bootPromise=null;
 let screenStack=[],curTab='beranda';
 let wiz={step:1,empId:null,editId:null,abs:{izin:0,sakit:0,tk:0},q:''};
@@ -986,15 +989,16 @@ function setGlobalPIC(lock){if(lock){const p=$('globalPIC').value;if(!p){toast('
   saveDB().then(()=>{alert(lock?'Penanggung jawab berhasil dikunci.':'Kunci penanggung jawab dibuka.');renderSettings()})}
 
 /* ================= DATA OPS ================= */
-function saveEmployeeFromSheet(){const id=$('eId').value,name=$('eName').value.trim(),pos=$('ePosition').value,salary=raw($('eSalary').value),status=$('eStatus').value||'Aktif';
+function saveEmployeeFromSheet(){const id=$('eId').value,name=$('eName').value.trim(),pos=$('ePosition').value,salary=raw($('eSalary').value),trainingSalary=raw($('eTrainingSalary')?.value),status=$('eStatus').value||'Aktif';
   const err=$('eNameErr');
   if(!name||!pos){toast('Nama dan jabatan wajib diisi.','warn');return}
+  if(status==='Training'&&!trainingSalary){toast('Isi gaji training dulu. Gaji pokok tetap tersimpan.','warn');return}
   const dup=db.employees.find(e=>e.id!==id&&e.name.trim().toLowerCase()===name.toLowerCase());
   if(dup){err.textContent='Nama "'+name+'" sudah terdaftar.';err.classList.add('on');return}
   const photo=empPhotoTemp||'';
   const extra={birthDate:$('eBirth').value,gender:$('eGender').value,marital:$('eMarital').value,phone:$('ePhone').value.trim(),email:$('eEmail').value.trim(),address:$('eAddress').value.trim()};
-  if(id){const e=db.employees.find(x=>x.id===id);Object.assign(e,{name,position:pos,salary,status,photo},extra)}
-  else db.employees.push(Object.assign({id:crypto.randomUUID(),name,position:pos,salary,kasbon:0,status,photo},extra));
+  if(id){const e=db.employees.find(x=>x.id===id);Object.assign(e,{name,position:pos,salary,trainingSalary,status,photo},extra)}
+  else db.employees.push(Object.assign({id:crypto.randomUUID(),name,position:pos,salary,trainingSalary,kasbon:0,status,photo},extra));
   saveDB();closeSheet();renderEmployees();renderBeranda();alert('Data karyawan berhasil disimpan.')}
 function deleteEmployee(id){const e=db.employees.find(x=>x.id===id);if(!e)return;
   if(lockActive()){toast('🔒 Nonaktifkan kunci dulu.','warn');return}
@@ -1012,7 +1016,7 @@ function savePayrollWizard(){const eid=wiz.empId,period=$('wPeriod').value;if(!e
   const e=db.employees.find(x=>x.id===eid);const c=wizCalc();
   if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
   const pic=globalPIC()||'Ricky Wahyudi';
-  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,kasbonOld:raw($('wKasbon').value),kasbonNew:raw($('wKasbonNew').value),kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
+  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:raw($('wKasbon').value),kasbonNew:raw($('wKasbonNew').value),kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
   alert('Payroll berhasil tersimpan.');
@@ -1218,7 +1222,7 @@ function renderBeranda(){const cm=currentMonth();
   const pays=db.payrolls.filter(p=>p.period===per);
   const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const received=sum(pays.map(p=>p.received)),cut=sum(pays.map(p=>p.totalCut)),salary=sum(pays.map(p=>p.salary));
-  const act=db.employees.filter(e=>e.status==='Aktif');
+  const act=db.employees.filter(e=>e.status==='Aktif'||e.status==='Training');
   $('heroBig').textContent=rupiah(received);
   $('heroSub').textContent=pays.length+' dari '+act.length+' karyawan sudah diproses';
   $('heroProg').style.width=(act.length?Math.min(100,Math.round(pays.length/act.length*100)):0)+'%';
@@ -1273,7 +1277,7 @@ function renderEmployees(){const q=($('empSearch').value||'').toLowerCase();
     <div class="lcard" onclick="openEmpDetail('${e.id}')">
       <div class="avt">${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
       <div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position)}</div></div>
-      <div class="rt"><div class="amt num">${e.salary?rupiah(e.salary):'-'}</div><span class="badge ${e.status==='Aktif'?'ok':'lock'}">${e.status}</span></div>
+      <div class="rt"><div class="amt num">${effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'}</div>${e.status==='Training'&&e.salary?`<div style="font-size:11px;color:var(--muted);text-align:right">pokok ${rupiah(e.salary)}</div>`:''}<span class="badge ${statusBadgeClass(e.status)}">${e.status}</span></div>
     </div>`).join(''):'<div class="empty">Belum ada karyawan.<br>Ketuk ＋ untuk menambah.</div>'}
 function setEmpFilter(v){empFilter=v;renderEmployees()}
 function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
@@ -1297,6 +1301,7 @@ function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
   <div class="field"><label>Nama lengkap *</label><input class="inp" id="eName" value="${esc(e.name||'')}" placeholder="Nama karyawan"><div class="ferr" id="eNameErr"></div></div>
   <div class="field"><label>Jabatan *</label><select class="inp" id="ePosition">${getPositions().map(p=>`<option ${e.position===p?'selected':''}>${esc(p)}</option>`).join('')}</select><button class="btn sec sm" type="button" style="margin-top:8px" onclick="quickAddPosition()">＋ Jabatan baru</button></div>
   <div class="field"><label>Gaji pokok</label><input class="inp money" id="eSalary" inputmode="numeric" value="${e.salary?rupiah(e.salary):''}" placeholder="Rp 0"></div>
+  <div class="field" id="eTrainingWrap" style="display:${e.status==='Training'?'block':'none'}"><label>Gaji training</label><input class="inp money" id="eTrainingSalary" inputmode="numeric" value="${e.trainingSalary?rupiah(e.trainingSalary):''}" placeholder="Rp 0"><div style="font-size:12.5px;color:var(--muted);margin-top:6px">Gaji pokok tetap tersimpan. Selama Training, payroll memakai gaji ini.</div></div>
   <div class="field"><label>Tanggal lahir</label><input type="date" class="inp" id="eBirth" value="${e.birthDate||''}"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <div class="field"><label>Jenis kelamin</label><select class="inp" id="eGender"><option value="">-</option>${['Laki-laki','Perempuan'].map(g=>`<option ${e.gender===g?'selected':''}>${g}</option>`).join('')}</select></div>
@@ -1305,7 +1310,7 @@ function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
   <div class="field"><label>No. telepon</label><input class="inp" id="ePhone" inputmode="tel" value="${esc(e.phone||'')}" placeholder="08xx"></div>
   <div class="field"><label>Email</label><input class="inp" id="eEmail" type="email" value="${esc(e.email||'')}" placeholder="email@contoh.com"></div>
   <div class="field"><label>Alamat</label><input class="inp" id="eAddress" value="${esc(e.address||'')}" placeholder="Alamat tempat tinggal"></div>
-  <div class="field"><label>Status</label><select class="inp" id="eStatus">${['Aktif','Nonaktif'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="field"><label>Status</label><select class="inp" id="eStatus" onchange="toggleTrainingField()">${['Aktif','Training','Nonaktif'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
   <button class="btn pri" onclick="saveEmployeeFromSheet()">Simpan</button>`)}
 function openEmpDetail(id,tab){tab=tab||'profil';const e=db.employees.find(x=>x.id===id);if(!e)return;
   const notes=db.dailyNotes.filter(n=>n.employeeId===id).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1324,10 +1329,10 @@ function openEmpDetail(id,tab){tab=tab||'profil';const e=db.employees.find(x=>x.
     ${e.photo?`<div class="photoprev" style="width:92px;height:92px;font-size:34px;margin:0 auto;cursor:zoom-in" onclick="openPhotoBig('${e.photo}')"><img src="${e.photo}"></div>`:`<div class="photoprev" style="width:92px;height:92px;font-size:34px;margin:0 auto">👤</div>`}
     <div style="font-size:19px;font-weight:800;margin-top:10px">${esc(e.name)}</div>
     <div style="color:var(--muted);font-size:13px;margin-top:2px">${esc(e.position)}</div>
-    <div style="margin-top:8px"><span class="badge ${e.status==='Aktif'?'ok':'lock'}">${e.status}</span></div>
+    <div style="margin-top:8px"><span class="badge ${statusBadgeClass(e.status)}">${e.status}</span></div>
   </div>
   <div>
-    ${[['🎂','Tanggal lahir',e.birthDate||'-'],['⚧','Jenis kelamin',e.gender||'-'],['💍','Status menikah',e.marital||'-'],['📱','Telepon',e.phone||'-'],['📧','Email',e.email||'-'],['📍','Alamat',e.address||'-'],['💵','Gaji pokok',e.salary?rupiah(e.salary):'-'],['🤝','Total kasbon (catatan)',rupiah(tk)],['⛏️','Total mines (catatan)',rupiah(tm)]].map(x=>`<div class="pirow"><span class="piic">${x[0]}</span><div style="min-width:0"><div class="pil">${x[1]}</div><div class="piv">${esc(x[2])}</div></div></div>`).join('')}
+    ${[['🎂','Tanggal lahir',e.birthDate||'-'],['⚧','Jenis kelamin',e.gender||'-'],['💍','Status menikah',e.marital||'-'],['📱','Telepon',e.phone||'-'],['📧','Email',e.email||'-'],['📍','Alamat',e.address||'-'],['💵','Gaji pokok',e.salary?rupiah(e.salary):'-'],['🎓','Gaji training',e.trainingSalary?rupiah(e.trainingSalary):'-'],['💰','Gaji dipakai payroll',effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'],['🤝','Total kasbon (catatan)',rupiah(tk)],['⛏️','Total mines (catatan)',rupiah(tm)]].map(x=>`<div class="pirow"><span class="piic">${x[0]}</span><div style="min-width:0"><div class="pil">${x[1]}</div><div class="piv">${esc(x[2])}</div></div></div>`).join('')}
   </div>
   <div style="display:flex;gap:10px;margin-top:16px">
     <button class="btn sec sm" style="flex:1" onclick="closeSheet();openEmpSheet('${id}')">✏️ Ubah Profil</button>
@@ -1396,7 +1401,8 @@ function renderWizard(){const cm=currentMonth();
         <div style="color:var(--muted);font-size:13px;margin-top:2px">${esc(e.position)} · ${formatMonthYear(cm2)}</div>
       </div>
     </div>
-    <div class="field"><label>Gaji pokok *</label><input class="inp money" id="wSalary" inputmode="numeric" value="${e.salary?rupiah(e.salary):''}" ${e.salary?'readonly style="opacity:.7"':''} oninput="wizCalcBox()"></div>
+    ${e.status==='Training'?`<div class="notice2 info">👋 Karyawan ini masih <b>Training</b>. Gaji pokok ${e.salary?rupiah(e.salary):'-'} tetap tersimpan, payroll periode ini memakai <b>gaji training ${effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'}</b>.</div><div class="field"><label>Gaji pokok</label><input class="inp money" id="wBaseSalary" inputmode="numeric" value="${e.salary?rupiah(e.salary):''}" readonly style="opacity:.7" tabindex="-1"></div>`:''}
+    <div class="field"><label>${e.status==='Training'?'Gaji training *':'Gaji pokok *'}</label><input class="inp money" id="wSalary" inputmode="numeric" value="${effectiveSalary(e)?rupiah(effectiveSalary(e)):''}" ${effectiveSalary(e)?'readonly style="opacity:.7"':''} oninput="wizCalcBox()"></div>
     <div class="field"><label>Kasbon periode sebelumnya</label><input class="inp money" id="wKasbon" inputmode="numeric" value="${rupiah(carry)}" readonly style="opacity:.75" tabindex="-1"></div>
     <div class="field"><label>Kasbon tambahan ${_kSum>0?`<span style="color:var(--green-d);font-weight:600">(${_kn.length} catatan)</span>`:''}</label><input class="inp money" id="wKasbonNew" inputmode="numeric" value="${_kSum>0?rupiah(_kSum):''}" readonly style="opacity:.75" tabindex="-1"></div>
     <div class="field"><label>Total kasbon <span style="color:var(--muted);font-weight:600">(terakumulasi otomatis)</span></label><input class="inp money" id="wKasbonTotal" inputmode="numeric" readonly style="opacity:.75;font-weight:800" tabindex="-1"></div>
@@ -1416,7 +1422,7 @@ function renderWizard(){const cm=currentMonth();
       <div style="text-align:center;margin-bottom:12px">
       <div class="avt" style="width:64px;height:64px;min-width:64px;font-size:24px;margin:0 auto 10px;${e.photo?'cursor:zoom-in':''}" ${e.photo?`onclick="openPhotoBig('${e.photo}')"`:''}>${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
       <b style="font-size:18px">${esc(e.name)}</b><div style="color:var(--muted);font-size:13px">${esc(e.position)} · ${formatMonthYear(currentMonth())}</div></div>
-      <div class="rrow"><span>Gaji pokok</span><b class="num">${rupiah(c.salary)}</b></div>
+      <div class="rrow"><span>Gaji pokok</span><b class="num">${rupiah(c.baseSalary||c.salary)}</b></div>${c.isTraining?`<div class="rrow"><span>Gaji training</span><b class="num">${rupiah(c.salary)}</b></div>`:''}
       <div class="rrow"><span>Total potongan</span><b class="num" style="color:var(--red)">− ${rupiah(c.total)}</b></div>
       <div class="rrow"><span>Kasbon / Mines / Absen</span><b class="num">${rupiah(c.kasbon)} / ${rupiah(c.mines)} / ${rupiah(c.absen)}</b></div>
       <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
@@ -1424,12 +1430,12 @@ function renderWizard(){const cm=currentMonth();
     </div>
     <div style="display:flex;gap:10px;margin-top:16px"><button class="btn sec" onclick="wiz.step=2;renderWizard()">← Kembali</button><button class="btn pri" onclick="savePayrollWizard()">Simpan payroll</button></div>`}}
 function renderWizList(){const cm=currentMonth();const q=(wiz.q||'').toLowerCase();
-  const act=db.employees.filter(e=>e.status==='Aktif'&&(!q||e.name.toLowerCase().includes(q)||String(e.position||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  const act=db.employees.filter(e=>(e.status==='Aktif'||e.status==='Training')&&(!q||e.name.toLowerCase().includes(q)||String(e.position||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'id'));
   const done=id=>db.payrolls.some(p=>p.employeeId===id&&p.period===cm);
   $('wizList').innerHTML=act.length?act.map(e=>{const d=done(e.id);return `
       <button class="payrow ${wiz.empId===e.id?'on sel':''}" data-eid="${e.id}" onclick="wizPick('${e.id}')">
         <div class="avt">${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
-        <div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position)} · ${e.salary?rupiah(e.salary):'-'}</div></div>
+        <div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position)} · ${effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'}${e.status==='Training'?' · Training':''}</div></div>
         <span class="badge ${d?'ok':'wait'}">${d?'Sudah':'Belum'}</span>
         ${wiz.empId===e.id?(d?'<span class="slidehint l">⟵ Batal input</span>':'<span class="slidehint l">⟵ Batal</span><span class="slidehint r">Lanjut ⟶</span>'):''}
       </button>`}).join('')
@@ -1464,14 +1470,16 @@ function wizNext(){if(!wiz.empId){toast('Pilih karyawan dulu.','warn');return}
   wiz.step=2;renderWizard()}
 function wizAbs(t,d){wiz.abs[t]=Math.max(0,(wiz.abs[t]||0)+d);renderWizard()}
 function wizCalc(){const salary=raw($('wSalary')?.value),kOld=raw($('wKasbon')?.value),kNew=raw($('wKasbonNew')?.value),kasbon=kOld+kNew;
+  const _e=db.employees.find(x=>x.id===wiz.empId);const _old=wiz.editId?db.payrolls.find(x=>x.id===wiz.editId):null;const isTraining=_old?!!_old.isTraining:(_e?.status==='Training');const baseSalary=_old?.baseSalary||_e?.salary||salary;const trainingSalary=isTraining?salary:0;
   let cut=Math.min(Math.max(raw($('wKasbonCut')?.value),0),kasbon);const mines=raw($('wMines')?.value);
   const iz=wiz.abs.izin*(db.settings.izinAmount||0),sa=wiz.abs.sakit*(db.settings.sakitAmount||0),tk=wiz.abs.tk*(db.settings.tkAmount||0),absen=iz+sa+tk;
   const parts=[];if(wiz.abs.izin)parts.push('Izin ×'+wiz.abs.izin);if(wiz.abs.sakit)parts.push('Sakit ×'+wiz.abs.sakit);if(wiz.abs.tk)parts.push('TK ×'+wiz.abs.tk);
   const sisa=Math.max(kasbon-cut,0),total=cut+mines+absen,received=salary-total;
-  return{salary,kasbon,cut,mines,absen,absLabel:parts.join(', ')||'Tidak ada',sisa,total,received}}
+  return{salary,baseSalary,trainingSalary,isTraining,kasbon,cut,mines,absen,absLabel:parts.join(', ')||'Tidak ada',sisa,total,received}}
 function wizKasbonTotalBox(){const t=$('wKasbonTotal');if(!t)return;const tot=raw($('wKasbon')?.value)+raw($('wKasbonNew')?.value);t.value=tot?rupiah(tot):''}
 function wizCalcBox(){wizKasbonTotalBox();if(!$('wizCalc'))return;const c=wizCalc();
   $('wizCalc').innerHTML=`<div class="card" style="box-shadow:none;background:var(--green-soft);margin-bottom:14px">
+    ${c.isTraining?`<div class="rrow"><span>Gaji pokok (tersimpan)</span><b class="num">${rupiah(c.baseSalary)}</b></div><div class="rrow"><span>Gaji training</span><b class="num">${rupiah(c.salary)}</b></div>`:''}
     <div class="rrow"><span>Total potongan</span><b class="num">${rupiah(c.total)}</b></div>
     <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
     <div class="rtotal"><span style="font-weight:800">Gaji diterima</span><b class="num">${rupiah(c.received)}</b></div></div>`}
@@ -1663,7 +1671,7 @@ function renderSlipScreen(){const list=db.payrolls.slice().sort((a,b)=>b.period.
     <div style="position:relative;background:var(--green-soft);border-radius:12px;padding:10px 14px;margin:4px 0 2px">
       <div style="font-size:13px;font-weight:800;color:var(--green-d);letter-spacing:.8px">PENDAPATAN</div>
     </div>
-    <div class="srow"><span>Gaji pokok</span><b class="num">${rupiah(p.salary)}</b></div>
+    ${p.isTraining?`<div class="srow"><span>Gaji pokok</span><b class="num">${rupiah(p.baseSalary||p.salary)}</b></div><div class="srow"><span>Gaji training</span><b class="num">${rupiah(p.salary)}</b></div>`:`<div class="srow"><span>Gaji pokok</span><b class="num">${rupiah(p.salary)}</b></div>`}
     <div style="position:relative;background:var(--red-bg);border-radius:12px;padding:10px 14px;margin:12px 0 2px">
       <div style="font-size:13px;font-weight:800;color:var(--red);letter-spacing:.8px">POTONGAN</div>
     </div>
@@ -1707,7 +1715,7 @@ function slipHTMLforPdf(p){const pic=globalPIC()||p.pic||'Ricky Wahyudi';
     ${[['Nama Karyawan',esc(p.name)],['Jabatan',esc(p.position)],['Periode',formatMonthYear(p.period)],['No. Slip',slipNo(p)]].map(x=>`<div style="min-width:0;padding-left:4px"><div style="font-size:9px;font-weight:800;color:#7c8a94;letter-spacing:.6px">${x[0].toUpperCase()}</div><div style="font-size:14.5px;font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x[1]}</div></div>`).join('')}
   </div>
   ${bar('#ddf3ec','#0b6e55','PENDAPATAN')}
-  ${row('Gaji Pokok',rupiah(p.salary))}
+  ${p.isTraining?row('Gaji Pokok',rupiah(p.baseSalary||p.salary))+row('Gaji Training',rupiah(p.salary)):row('Gaji Pokok',rupiah(p.salary))}
   ${bar('#fdeaea','#c22f2f','POTONGAN')}
   ${row('Kasbon Periode Sebelumnya',rupiah(p.kasbonOld||0))}${row('Kasbon Tambahan',rupiah(p.kasbonNew||0))}${row('Total Kasbon',rupiah(p.kasbon))}${row('Potongan Kasbon',rupiah(p.kasbonCut))}${row('Sisa Kasbon',rupiah(p.sisaKasbon))}${row('Mines',rupiah(p.mines))}${row('Absensi'+(p.absent?' ('+esc(p.absent)+')':''),rupiah(p.absentCut||0))}
   <div style="display:flex;justify-content:space-between;align-items:center;background:#ddf3ec;border-radius:12px;padding:14px 18px;margin-top:16px;position:relative">
@@ -2438,10 +2446,10 @@ function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=s.p
   if(!guardPeriod(period))return;
   const e=db.employees.find(x=>x.id===eid);if(!e)return;
   if(!wiz.editId&&db.payrolls.some(p=>p.employeeId===eid&&p.period===period)){toast('Payroll periode ini sudah terinput — tidak bisa dobel.','err');return}
-  const c={salary:s.salary||0,kasbon:s.kasbon||0,cut:s.cut||0,mines:s.mines||0,absen:s.absen||0,absLabel:s.absLabel||'Tidak ada',sisa:s.sisa||0,total:s.total||0,received:s.received||0};
+  const c={salary:s.salary||0,baseSalary:s.baseSalary||s.salary||0,trainingSalary:s.trainingSalary||0,isTraining:!!s.isTraining,kasbon:s.kasbon||0,cut:s.cut||0,mines:s.mines||0,absen:s.absen||0,absLabel:s.absLabel||'Tidak ada',sisa:s.sisa||0,total:s.total||0,received:s.received||0};
   if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
   const pic=globalPIC()||'Ricky Wahyudi';
-  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
+  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
   alert('Payroll berhasil tersimpan.');
