@@ -33,15 +33,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .num{font-variant-numeric:tabular-nums}
 /* ---------- SHELL ---------- */
-.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 10px;background:var(--bg)}
+.app{max-width:none;margin:0;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 10px;background:var(--bg)}
 .topbar .ttl{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .topbar .sub{font-size:14px;color:var(--muted);margin-top:2px}
 .iconbtn{width:46px;height:46px;min-width:46px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;padding:0;color:var(--text);box-shadow:var(--shadow)}
-.screen{display:none;padding:6px 20px 20px;animation:pgin .25s ease}
+.screen{display:none;padding:6px 0 20px;animation:pgin .25s ease}
 .screen.on{display:block}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.backrow{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.backrow{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:0 16px}
 .backrow .ttl{font-size:26px;font-weight:800}
 /* ---------- CARDS ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
@@ -258,7 +258,7 @@ html[data-theme="dark"] .rtotal b{color:#4ade80}
 @media(max-width:380px){
   .topbar .ttl{font-size:22px}
   .backrow .ttl{font-size:22px}
-  .screen{padding-left:14px;padding-right:14px}
+  .screen{padding-left:0;padding-right:0}
   .card{padding:14px}
   .lcard{padding:12px 13px;gap:11px}
   .lcard .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -279,7 +279,7 @@ html[data-theme="dark"] .rtotal b{color:#4ade80}
 /* umum: nama & nominal kartu tidak pernah memecah layout */
 .lcard .nm,.lcard .mt{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* tombol aksi melayang (wizard) */
-.sticky-act{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:14px 20px 10px;background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:24}
+.sticky-act{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));max-width:none;margin:0 auto;padding:14px 16px 10px;background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:24}
 .rowdel{width:42px;height:42px;min-width:42px;border-radius:13px;background:var(--red-bg);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;padding:0}
 .mini{width:42px;height:42px;min-width:42px;border-radius:13px;background:var(--gray-bg);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;padding:0}
 .notice2{border-radius:14px;padding:12px 15px;font-size:13px;font-weight:600;line-height:1.5;margin-bottom:12px}
