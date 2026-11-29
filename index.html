@@ -622,6 +622,7 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
     <input class="inp" id="repSearch" placeholder="Cari nama karyawan" oninput="renderReport()" style="margin-bottom:10px">
     <div id="repChips" style="margin-bottom:10px"></div>
     <div class="chips" id="repPosChips" style="padding-top:0"></div>
+    <div style="font-size:12.5px;color:var(--muted);margin:2px 0 8px">Diurutkan mengikuti urutan jabatan di Kelola Jabatan (Tab Karyawan ⚙️).</div>
     <button class="btn dgr sm" style="margin:2px 0 12px" onclick="deletePeriodPayrolls()">🗑️ Hapus periode ini</button>
     <div class="stat2">
       <div class="card"><div class="k">Total gaji pokok</div><div class="v num" id="repPokok">Rp 0</div></div>
@@ -811,6 +812,8 @@ let posEditIdx=-1;
 function effectiveSalary(e){if(!e)return 0;return (e.status==='Training'&&Number(e.trainingSalary)>0)?Number(e.trainingSalary):Number(e.salary)||0}
 function statusBadgeClass(s){return s==='Aktif'?'ok':s==='Training'?'wait':'lock'}
 function toggleTrainingField(){const v=$('eStatus')?.value;const w=$('eTrainingWrap');if(w)w.style.display=v==='Training'?'block':'none'}
+function positionOrder(pos){const i=getPositions().indexOf(pos);return i<0?999:i}
+function comparePayrollByPosition(a,b){const d=positionOrder(a.position)-positionOrder(b.position);if(d)return d;const n=String(a.name||'').localeCompare(String(b.name||''),'id');if(n)return n;return String(b.period||'').localeCompare(String(a.period||''))}
 let supabaseClient=null,currentUser=null,appReady=false,bootPromise=null;
 let screenStack=[],curTab='beranda';
 let wiz={step:1,empId:null,editId:null,abs:{izin:0,sakit:0,tk:0},q:''};
@@ -1261,8 +1264,9 @@ function renderBeranda(){const cm=currentMonth();
 /* ================= KARYAWAN ================= */
 /* ================= JABATAN KUSTOM ================= */
 function openPositionManager(){posEditIdx=-1;renderPositionManager()}
-function renderPositionManager(){const list=getPositions();openSheet(`<h3>Kelola Jabatan</h3><div class="notice2 info">Jabatan tersimpan di akun ini dan langsung muncul di form karyawan, filter tab Karyawan, dan grafik beranda.</div><div style="display:flex;gap:8px;margin-bottom:14px"><input class="inp" id="posNew" placeholder="Nama jabatan baru, mis. Kasir" style="flex:1" onkeydown="if(event.key==='Enter')addPosition()"><button class="btn pri sm" onclick="addPosition()">＋ Tambah</button></div><div id="posList">${list.map((p,i)=>{const n=db.employees.filter(e=>e.position===p).length;return posEditIdx===i?`<div class="lcard" style="margin-bottom:10px"><input class="inp" id="posEditInput" value="${esc(p)}" style="flex:1;min-height:44px" onkeydown="if(event.key==='Enter')savePositionEdit(${i})"><button class="btn pri sm" onclick="savePositionEdit(${i})">Simpan</button><button class="btn sec sm" onclick="cancelPositionEdit()">Batal</button></div>`:`<div class="lcard" style="margin-bottom:10px"><div class="grow"><div class="nm">${esc(p)}</div><div class="mt">${n} karyawan</div></div><button class="mini" title="Ubah jabatan" onclick="startPositionEdit(${i})">✏️</button><button class="rowdel" title="Hapus jabatan" onclick="deletePosition(${i})">🗑</button></div>`}).join('')||'<div class="empty">Belum ada jabatan.</div>'}</div><button class="btn sec" onclick="closeSheet()">Selesai</button>`);setTimeout(()=>{const el=$('posNew');if(el)el.focus()},100)}
+function renderPositionManager(){const list=getPositions();openSheet(`<h3>Kelola Jabatan</h3><div class="notice2 info">Jabatan tersimpan di akun ini dan langsung muncul di form karyawan, filter tab Karyawan, dan grafik beranda. Atur urutannya dengan ↑ ↓ — urutan ini dipakai di Laporan Gaji.</div><div style="display:flex;gap:8px;margin-bottom:14px"><input class="inp" id="posNew" placeholder="Nama jabatan baru, mis. Kasir" style="flex:1" onkeydown="if(event.key==='Enter')addPosition()"><button class="btn pri sm" onclick="addPosition()">＋ Tambah</button></div><div id="posList">${list.map((p,i)=>{const n=db.employees.filter(e=>e.position===p).length;return posEditIdx===i?`<div class="lcard" style="margin-bottom:10px"><input class="inp" id="posEditInput" value="${esc(p)}" style="flex:1;min-height:44px" onkeydown="if(event.key==='Enter')savePositionEdit(${i})"><button class="btn pri sm" onclick="savePositionEdit(${i})">Simpan</button><button class="btn sec sm" onclick="cancelPositionEdit()">Batal</button></div>`:`<div class="lcard" style="margin-bottom:10px"><div class="grow"><div class="nm">${esc(p)}</div><div class="mt">${n} karyawan</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="mini" title="Naik" ${i===0?'disabled style="opacity:.35"':''} onclick="movePosition(${i},-1)">↑</button><button class="mini" title="Turun" ${i===list.length-1?'disabled style="opacity:.35"':''} onclick="movePosition(${i},1)">↓</button></div><button class="mini" title="Ubah jabatan" onclick="startPositionEdit(${i})">✏️</button><button class="rowdel" title="Hapus jabatan" onclick="deletePosition(${i})">🗑</button></div>`}).join('')||'<div class="empty">Belum ada jabatan.</div>'}</div><button class="btn sec" onclick="closeSheet()">Selesai</button>`);setTimeout(()=>{const el=$('posNew');if(el)el.focus()},100)}
 function addPosition(){const inp=$('posNew');const name=(inp?.value||'').trim();if(!name){toast('Masukkan nama jabatan dulu.','warn');return}if(getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}db.positions=getPositions();db.positions.push(name);saveDB();renderPositionManager();renderEmployees();renderBeranda();toast('Jabatan "'+name+'" ditambahkan.')}
+function movePosition(i,dir){const list=getPositions();const j=i+dir;if(j<0||j>=list.length)return;db.positions=list;const tmp=db.positions[i];db.positions[i]=db.positions[j];db.positions[j]=tmp;saveDB();renderPositionManager();renderEmployees();renderBeranda();if(curTab==='laporan')renderReport();if(curTab==='riwayat')renderHistory();toast('Urutan jabatan diperbarui.')}
 function startPositionEdit(i){posEditIdx=i;renderPositionManager();setTimeout(()=>{const el=$('posEditInput');if(el){el.focus();el.select()}},50)}
 function cancelPositionEdit(){posEditIdx=-1;renderPositionManager()}
 function savePositionEdit(i){const old=getPositions()[i];const inp=$('posEditInput');const name=(inp?.value||'').trim();if(!old)return;if(!name){toast('Nama jabatan tidak boleh kosong.','warn');return}if(name!==old&&getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}if(name!==old){db.positions=getPositions();db.positions[i]=name;db.employees.forEach(e=>{if(e.position===old)e.position=name});if(empFilter===old)empFilter=name;if(histPos===old)histPos=name;if(repPos===old)repPos=name;saveDB()}posEditIdx=-1;renderPositionManager();renderEmployees();renderBeranda();if(curTab==='riwayat')renderHistory();if(curTab==='laporan')renderReport();toast('Jabatan diubah menjadi "'+name+'".')}
@@ -1728,7 +1732,7 @@ function slipHTMLforPdf(p){const pic=globalPIC()||p.pic||'Ricky Wahyudi';
   <div style="display:flex;align-items:center;gap:6px;color:#8792a2;font-size:11px;margin-top:12px;position:relative"><span>🗓️</span>&nbsp;Dicetak: ${new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})}</div>
   </div></div>`}
 /* ================= LAPORAN ================= */
-function reportRows(){const pf=resolvePeriod(repFilter);return db.payrolls.filter(p=>!pf||p.period===pf)}
+function reportRows(){const pf=resolvePeriod(repFilter);return db.payrolls.filter(p=>!pf||p.period===pf).sort(comparePayrollByPosition)}
 function setRaBW(m){raBW=m==='bw';$('raBWc').classList.toggle('on',!raBW);$('raBWb').classList.toggle('on',raBW)}
 function setExpBW(m){expBW=m==='bw';$('expBWc').classList.toggle('on',!expBW);$('expBWb').classList.toggle('on',expBW)}
 function setRnBW(m){rnBW=m==='bw';$('rnBWc').classList.toggle('on',!rnBW);$('rnBWb').classList.toggle('on',rnBW)}
@@ -1736,23 +1740,19 @@ async function shareRaPdf(){await shareBlobPDF(buildRaPdf,'Laporan Reward Audit'
 function setSlipPer(v){slipPer=v;
   const pf=resolvePeriod(v);if(pf){const l=db.payrolls.filter(x=>x.period===pf).sort((a,b)=>a.name.localeCompare(b.name));if(l.length)slipSelId=l[0].id}
   renderSlipScreen()}
+function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div style="font-size:13px;font-weight:800;color:var(--green);margin:14px 2px 8px">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}</div></div></div>`});return html}
 function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setRepFilter');
-  const rpos=[...new Set(db.employees.map(e=>e.position))];
-  $('repPosChips').innerHTML=chipsHTML([{v:'',l:'Semua jabatan'},...rpos.map(p=>({v:p,l:p}))],repPos,'setRepPos');
   const rows=reportRows();const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
+  const rpos=[...new Set(rows.map(p=>p.position))].sort((a,b)=>positionOrder(a)-positionOrder(b)||String(a).localeCompare(String(b),'id'));
+  $('repPosChips').innerHTML=chipsHTML([{v:'',l:'Semua jabatan'},...rpos.map(p=>({v:p,l:p}))],repPos,'setRepPos');
   const rq=($('repSearch')?.value||'').toLowerCase();
-  const rowsView=rows.filter(p=>(!rq||p.name.toLowerCase().includes(rq))&&(!repPos||p.position===repPos)).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  const rowsView=rows.filter(p=>(!rq||p.name.toLowerCase().includes(rq))&&(!repPos||p.position===repPos)).sort(comparePayrollByPosition);
   $('repSub').textContent=repFilter?periodLabel(repFilter):'Semua periode';
   $('repPokok').textContent=rupiah(sum(rows.map(p=>p.salary)));
   $('repPot').textContent=rupiah(sum(rows.map(p=>p.totalCut)));
   $('repTerima').textContent=rupiah(sum(rows.map(p=>p.received)));
   $('repJml').textContent=rows.length;
-  $('repList').innerHTML=rowsView.length?rowsView.map(p=>{const _e=db.employees.find(x=>x.id===p.employeeId);return `
-    <div class="lcard" onclick="openSlipOf('${p.id}')">
-      <div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div>
-      <div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div>
-      <div class="rt"><div class="amt num">${rupiah(p.received)}</div></div>
-    </div>`}).join(''):'<div class="empty">Tidak ada data.</div>'}
+  $('repList').innerHTML=rowsView.length?reportListHTML(rowsView):'<div class="empty">Tidak ada data.</div>'}
 function setRepFilter(v){repFilter=v;renderReport()}
 function setRepPos(v){repPos=v;renderReport()}
 function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
