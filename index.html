@@ -1025,7 +1025,7 @@ function savePayrollWizard(){const eid=wiz.empId,period=$('wPeriod').value;if(!e
   const e=db.employees.find(x=>x.id===eid);const c=wizCalc();
   if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
   const pic=globalPIC()||'Ricky Wahyudi';
-  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:raw($('wKasbon').value),kasbonNew:raw($('wKasbonNew').value),kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
+  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:raw($('wKasbon').value),kasbonNew:raw($('wKasbonNew').value),kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,receivedFlag:($('wReceived')?$('wReceived').checked:false),pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
   toast('Payroll berhasil tersimpan.');
@@ -1431,7 +1431,7 @@ function renderWizard(){const cm=currentMonth();
     <div id="wizCalc"></div>
     <div class="sticky-act"><div style="display:flex;gap:10px"><button class="btn sec" onclick="wiz.step=1;renderWizard()">← Kembali</button><button class="btn pri" onclick="wizToStep3()">Lanjut</button></div></div>`;
     wizCalcBox();
-  }else{const e=db.employees.find(x=>x.id===wiz.empId);const c=wiz.snap||wizCalc();
+  }else{const e=db.employees.find(x=>x.id===wiz.empId);const c=wiz.snap||wizCalc();const _rf=wiz.editId?!!((db.payrolls.find(x=>x.id===wiz.editId)||{}).receivedFlag):!!c.receivedFlag;
     $('wizBody').innerHTML=`
     <div class="card" style="box-shadow:none">
       <div style="text-align:center;margin-bottom:12px">
@@ -1443,6 +1443,7 @@ function renderWizard(){const cm=currentMonth();
       <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
       <div class="rtotal"><span style="font-weight:800">Gaji diterima</span><b class="num">${rupiah(c.received)}</b></div>
     </div>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:600;cursor:pointer"><input type="checkbox" id="wReceived" ${_rf?'checked':''} onchange="if(!wiz.snap)wiz.snap={};wiz.snap.receivedFlag=this.checked" style="width:18px;height:18px;accent-color:var(--green)">Gaji sudah diterima (diambil duluan)</label>
     <div style="display:flex;gap:10px;margin-top:16px"><button class="btn sec" onclick="wiz.step=2;renderWizard()">← Kembali</button><button class="btn pri" onclick="savePayrollWizard()">Simpan payroll</button></div>`}}
 function renderWizList(){const cm=currentMonth();const q=(wiz.q||'').toLowerCase();
   const act=db.employees.filter(e=>(e.status==='Aktif'||e.status==='Training')&&(!q||e.name.toLowerCase().includes(q)||String(e.position||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'id'));
@@ -1516,7 +1517,7 @@ function renderHistory(){const list0=db.payrolls.slice().sort((a,b)=>b.period.lo
   $('histList').innerHTML=list.length?list.map(p=>{const locked=isPeriodLocked(p.period);
     return `<div class="lcard" onclick="openSlipOf('${p.id}')">
       <div class="avt">${esc(p.name.charAt(0).toUpperCase())}</div>
-      <div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${formatMonthYear(p.period)}</div></div>
+      <div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${formatMonthYear(p.period)}${p.receivedFlag?` · ✓ Sudah diterima`:``}</div></div>
       <div class="rt"><div class="amt num">${rupiah(p.received)}</div>
         <span class="badge ${locked?'lock':'wait'}">${locked?'🔒 Terkunci':'Draft'}</span></div>
     </div>${!locked?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px"><button class="btn sec sm" style="width:100%" onclick="event.stopPropagation();editPayroll('${p.id}')">✏️ Ubah</button><button class="btn dgr sm" style="width:100%" onclick="event.stopPropagation();deletePayroll('${p.id}')">🗑 Hapus</button></div>`:''}`}).join('')
@@ -1736,6 +1737,7 @@ function slipHTMLforPdf(p){const pic=globalPIC()||p.pic||'Ricky Wahyudi';
   <div style="display:flex;justify-content:space-between;align-items:center;background:#ddf3ec;border-radius:12px;padding:14px 18px;margin-top:16px;position:relative">
     <span style="font-size:15px;font-weight:800;color:#0b6e55">TOTAL GAJI DITERIMA</span>
     <span style="font-size:23px;color:#0b6e55;font-weight:800;white-space:nowrap">${rupiah(p.received)}</span></div>
+  ${p.receivedFlag?`<div style="background:#dcfce7;color:#166534;font-weight:800;font-size:13px;text-align:center;border-radius:10px;padding:9px 12px;margin-top:10px;position:relative">✓ Gaji sudah diterima</div>`:``}
   <div style="display:flex;justify-content:space-between;margin-top:22px;text-align:center;font-size:13px;position:relative">
     <div style="width:46%"><div style="color:#7c8a94">Diterima oleh,</div><div style="height:46px"></div><div style="border-bottom:1.5px solid #55606b;margin:2px 0 5px"></div><b style="font-size:15px">${esc(p.name)}</b></div>
     <div style="width:46%"><div style="color:#7c8a94">Disetujui oleh,</div>${sig(pic)}<div style="border-bottom:1.5px solid #55606b;margin:2px 0 5px"></div><b style="font-size:15px">${esc(pic)}</b><div style="color:#7c8a94;font-size:11px">Penanggung Jawab</div></div>
@@ -1751,7 +1753,7 @@ async function shareRaPdf(){await shareBlobPDF(buildRaPdf,'Laporan Reward Audit'
 function setSlipPer(v){slipPer=v;
   const pf=resolvePeriod(v);if(pf){const l=db.payrolls.filter(x=>x.period===pf).sort((a,b)=>a.name.localeCompare(b.name));if(l.length)slipSelId=l[0].id}
   renderSlipScreen()}
-function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div style="font-size:13px;font-weight:800;color:var(--green);margin:14px 2px 8px">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}</div></div></div>`});return html}
+function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div style="font-size:13px;font-weight:800;color:var(--green);margin:14px 2px 8px">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}</div>${p.receivedFlag?`<div style="font-size:11px;color:#0b6e55;font-weight:700;text-align:right">✓ Sudah diterima</div>`:``}</div></div>`});return html}
 function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setRepFilter');
   const rows=reportRows();const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const rpos=[...new Set(rows.map(p=>p.position))].sort((a,b)=>positionOrder(a)-positionOrder(b)||String(a).localeCompare(String(b),'id'));
@@ -1779,7 +1781,7 @@ function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
     <thead><tr style="background:#16345c;color:#fff">${['No','Nama Karyawan','Jabatan','Gaji Pokok','Kasbon Sebelumnya','Penambahan','Total Kasbon','Pot. Kasbon','Sisa Kasbon','Pot. Mines','Total Pot.','Diterima'].map((h,i)=>`<th style="padding:9px 4px;font-size:8px;text-transform:uppercase;letter-spacing:.3px;text-align:${i<3?'left':'right'}">${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((p,i)=>`<tr style="background:${i%2?'#f8fafc':'#fff'}">
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:center;color:#94a3b8">${i+1}</td>
-      <td style="padding:7px 3px;border:1px solid #d9e1ea;font-weight:700">${esc(p.name)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;font-weight:700">${esc(p.name)}${p.receivedFlag?`<br><span style="font-size:8.5px;color:#0b6e55;font-weight:700">✓ Sudah diterima</span>`:``}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea">${esc(p.position||'-')}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rupiah(p.salary)}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rupiah(p.kasbonOld||0)}</td>
@@ -2181,7 +2183,7 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
   // ---- tabel ----
   const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const head=[['No','Nama Karyawan','Jabatan','Gaji Pokok','Kasbon Sebelumnya','Penambahan','Total Kasbon','Pot. Kasbon','Sisa Kasbon','Pot. Mines','Total Pot.','Diterima']];
-  const body=rows.map((p,i)=>[String(i+1),p.name||'-',p.position||'-',rupiah(p.salary),rupiah(p.kasbonOld||0),rupiah(p.kasbonNew||0),rupiah(p.kasbon),rupiah(p.kasbonCut),rupiah(p.sisaKasbon),rupiah(p.mines),rupiah(p.totalCut),rupiah(p.received)]);
+  const body=rows.map((p,i)=>[String(i+1),p.receivedFlag?(p.name||'-')+'\nSudah diterima':(p.name||'-'),p.position||'-',rupiah(p.salary),rupiah(p.kasbonOld||0),rupiah(p.kasbonNew||0),rupiah(p.kasbon),rupiah(p.kasbonCut),rupiah(p.sisaKasbon),rupiah(p.mines),rupiah(p.totalCut),rupiah(p.received)]);
   const t={salary:sum(rows.map(p=>p.salary)),cut:sum(rows.map(p=>p.totalCut)),received:sum(rows.map(p=>p.received)),kasbon:sum(rows.map(p=>p.kasbon)),ko:sum(rows.map(p=>p.kasbonOld||0)),kn:sum(rows.map(p=>p.kasbonNew||0)),kc:sum(rows.map(p=>p.kasbonCut)),mn:sum(rows.map(p=>p.mines)),sk:sum(rows.map(p=>p.sisaKasbon))};
   const foot=[[{content:'TOTAL',colSpan:3,styles:{halign:'left',fontSize:7.2}},rupiah(t.salary),rupiah(t.ko),rupiah(t.kn),rupiah(t.kasbon),rupiah(t.kc),rupiah(t.sk),rupiah(t.mn),rupiah(t.cut),rupiah(t.received)]];
   doc.autoTable({head,body,foot,startY:134,margin:{left:MG,right:MG,top:0,bottom:130},
@@ -2461,7 +2463,7 @@ function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=s.p
   const c={salary:s.salary||0,baseSalary:s.baseSalary||s.salary||0,trainingSalary:s.trainingSalary||0,isTraining:!!s.isTraining,kasbon:s.kasbon||0,cut:s.cut||0,mines:s.mines||0,absen:s.absen||0,absLabel:s.absLabel||'Tidak ada',sisa:s.sisa||0,total:s.total||0,received:s.received||0};
   if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
   const pic=globalPIC()||'Ricky Wahyudi';
-  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,pic,createdAt:new Date().toISOString()};
+  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,receivedFlag:($('wReceived')?$('wReceived').checked:false),pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
   toast('Payroll berhasil tersimpan.');
