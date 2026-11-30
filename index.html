@@ -1766,30 +1766,29 @@ function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setR
 function setRepFilter(v){repFilter=v;renderReport()}
 function setRepPos(v){repPos=v;renderReport()}
 function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
-  const rp=n=>Math.round(Number(n)||0).toLocaleString('id-ID');
   const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const t={salary:sum(rows.map(p=>p.salary)),cut:sum(rows.map(p=>p.totalCut)),received:sum(rows.map(p=>p.received)),kasbon:sum(rows.map(p=>p.kasbon))};
   const pic=globalPIC()||'Ricky Wahyudi';
   return `<div id="rpBW" style="width:1000px;margin:0 auto;background:#fff;color:#111;font-family:Inter,sans-serif;padding:30px">${repBW?'<style>#rpBW,#rpBW *{color:#000 !important;background:#fff !important;border-color:#888 !important;box-shadow:none !important}#rpBW th{background:#e5e5e5 !important}</style>':''}
-  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 3417603</div><div style="color:#444;font-weight:600">Laporan Gaji Karyawan · Nominal dalam Rupiah (Rp)</div></div>${spbuIlluImgHTML(150,repBW?1:0)}</div>
+  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 3417603</div><div style="color:#444;font-weight:600">Laporan Gaji Karyawan</div></div>${spbuIlluImgHTML(150,repBW?1:0)}</div>
   <div style="text-align:center;margin:16px 0 18px"><span style="background:#ddf3ec;color:#0b6e55;font-weight:800;font-size:13px;padding:7px 26px;border-radius:999px">Periode: ${repFilter?periodLabel(repFilter):'Semua Periode'}</span></div>
   <div style="border:1px solid #dbe2ea;border-radius:12px;overflow:hidden">
   <table style="width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed">
-    <colgroup><col style="width:3%"><col style="width:11%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:8%"><col style="width:13%"></colgroup>
+    <colgroup><col style="width:3%"><col style="width:10%"><col style="width:8%"><col style="width:9%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:10.5%"></colgroup>
     <thead><tr style="background:#16345c;color:#fff">${['No','Nama Karyawan','Jabatan','Gaji Pokok','Kasbon Sebelumnya','Penambahan','Total Kasbon','Pot. Kasbon','Sisa Kasbon','Pot. Mines','Total Pot.','Diterima'].map((h,i)=>`<th style="padding:9px 4px;font-size:8px;text-transform:uppercase;letter-spacing:.3px;text-align:${i<3?'left':'right'}">${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((p,i)=>`<tr style="background:${i%2?'#f8fafc':'#fff'}">
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:center;color:#94a3b8">${i+1}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;font-weight:700">${esc(p.name)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea">${esc(p.position||'-')}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rp(p.salary)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rp(p.kasbonOld||0)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rp(p.kasbonNew||0)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309;font-weight:600">${rp(p.kasbon)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rp(p.kasbonCut)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rp(p.sisaKasbon)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rp(p.mines)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;font-weight:600;color:#b91c1c">${rp(p.totalCut)}</td>
-      <td style="padding:7px 4px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;font-weight:700;color:#16345c">${rp(p.received)}</td></tr>`).join('')}</tbody></table></div>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:center;color:#94a3b8">${i+1}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;font-weight:700">${esc(p.name)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea">${esc(p.position||'-')}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rupiah(p.salary)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rupiah(p.kasbonOld||0)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rupiah(p.kasbonNew||0)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309;font-weight:600">${rupiah(p.kasbon)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rupiah(p.kasbonCut)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rupiah(p.sisaKasbon)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rupiah(p.mines)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;font-weight:600;color:#b91c1c">${rupiah(p.totalCut)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;font-weight:700;color:#16345c">${rupiah(p.received)}</td></tr>`).join('')}</tbody></table></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
     <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between"><span>Total Gaji Pokok</span><b>${rupiah(t.salary)}</b></div>
     <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between"><span>Total Potongan</span><b>${rupiah(t.cut)}</b></div>
@@ -2171,7 +2170,7 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
   doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(15,45,60);
   doc.text('SPBU 3417603',MG,46);
   doc.setFont('helvetica','normal');doc.setFontSize(12);doc.setTextColor(110);
-  doc.text('Laporan Gaji Karyawan · '+(repFilter?periodLabel(repFilter):'Semua Periode')+' · Nominal dalam Rupiah',MG,64);
+  doc.text('Laporan Gaji Karyawan · '+(repFilter?periodLabel(repFilter):'Semua Periode'),MG,64);
   try{const illu=await loadSpbuIllu();if(illu)doc.addImage((bw&&_spbuIlluPngBW)?_spbuIlluPngBW:illu,'PNG',PW-MG-156,6,154,72)}catch(_){}
   doc.setDrawColor(G[0],G[1],G[2]);doc.setLineWidth(2);doc.line(MG,80,PW-MG,80);
   // ---- bar section ----
@@ -2180,16 +2179,15 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
   doc.text('Rincian Gaji Karyawan',MG+15,113);
   // ---- tabel ----
   const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
-  const rp=n=>Math.round(Number(n)||0).toLocaleString('id-ID');
   const head=[['No','Nama Karyawan','Jabatan','Gaji Pokok','Kasbon Sebelumnya','Penambahan','Total Kasbon','Pot. Kasbon','Sisa Kasbon','Pot. Mines','Total Pot.','Diterima']];
-  const body=rows.map((p,i)=>[String(i+1),p.name||'-',p.position||'-',rp(p.salary),rp(p.kasbonOld||0),rp(p.kasbonNew||0),rp(p.kasbon),rp(p.kasbonCut),rp(p.sisaKasbon),rp(p.mines),rp(p.totalCut),rp(p.received)]);
+  const body=rows.map((p,i)=>[String(i+1),p.name||'-',p.position||'-',rupiah(p.salary),rupiah(p.kasbonOld||0),rupiah(p.kasbonNew||0),rupiah(p.kasbon),rupiah(p.kasbonCut),rupiah(p.sisaKasbon),rupiah(p.mines),rupiah(p.totalCut),rupiah(p.received)]);
   const t={salary:sum(rows.map(p=>p.salary)),cut:sum(rows.map(p=>p.totalCut)),received:sum(rows.map(p=>p.received)),kasbon:sum(rows.map(p=>p.kasbon)),ko:sum(rows.map(p=>p.kasbonOld||0)),kn:sum(rows.map(p=>p.kasbonNew||0)),kc:sum(rows.map(p=>p.kasbonCut)),mn:sum(rows.map(p=>p.mines)),sk:sum(rows.map(p=>p.sisaKasbon))};
-  const foot=[[{content:'TOTAL',colSpan:3,styles:{halign:'left',fontSize:7.2}},rp(t.salary),rp(t.ko),rp(t.kn),rp(t.kasbon),rp(t.kc),rp(t.sk),rp(t.mn),rp(t.cut),rp(t.received)]];
+  const foot=[[{content:'TOTAL',colSpan:3,styles:{halign:'left',fontSize:7.2}},rupiah(t.salary),rupiah(t.ko),rupiah(t.kn),rupiah(t.kasbon),rupiah(t.kc),rupiah(t.sk),rupiah(t.mn),rupiah(t.cut),rupiah(t.received)]];
   doc.autoTable({head,body,foot,startY:134,margin:{left:MG,right:MG,top:0,bottom:130},
-    styles:{font:'helvetica',fontSize:6.5,cellPadding:{top:3,bottom:3,left:2,right:2},textColor:[35,40,48],lineColor:[205,213,222],lineWidth:.2},
+    styles:{font:'helvetica',fontSize:6,cellPadding:{top:3,bottom:3,left:2,right:2},textColor:[35,40,48],lineColor:[205,213,222],lineWidth:.2},
     headStyles:{fillColor:NAVY,textColor:[255,255,255],fontStyle:'bold',fontSize:5.4,valign:'middle',cellPadding:{top:3.4,bottom:3.4,left:2,right:2},lineColor:[205,213,222],lineWidth:.2},
-    footStyles:{fillColor:G,textColor:[255,255,255],fontStyle:'bold',fontSize:6.5,cellPadding:{top:3,bottom:3,left:2,right:2},lineColor:[205,213,222],lineWidth:.2},
-    columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:62},2:{cellWidth:46},3:{cellWidth:50,halign:'right'},4:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},5:{cellWidth:43,halign:'right',textColor:bw?[0]:[180,83,9]},6:{cellWidth:43,halign:'right',fontStyle:'bold',textColor:bw?[0]:[180,83,9]},7:{cellWidth:43,halign:'right'},8:{cellWidth:43,halign:'right',textColor:bw?[0]:[180,83,9]},9:{cellWidth:40,halign:'right'},10:{cellWidth:43,halign:'right',fontStyle:'bold',textColor:bw?[0]:[185,28,28]},11:{cellWidth:62,halign:'right',fontStyle:'bold'}},
+    footStyles:{fillColor:G,textColor:[255,255,255],fontStyle:'bold',fontSize:6,cellPadding:{top:3,bottom:3,left:2,right:2},lineColor:[205,213,222],lineWidth:.2},
+    columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:58},2:{cellWidth:44},3:{cellWidth:54,halign:'right'},4:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},5:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},6:{cellWidth:44,halign:'right',fontStyle:'bold',textColor:bw?[0]:[180,83,9]},7:{cellWidth:44,halign:'right'},8:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},9:{cellWidth:44,halign:'right'},10:{cellWidth:44,halign:'right',fontStyle:'bold',textColor:bw?[0]:[185,28,28]},11:{cellWidth:55,halign:'right',fontStyle:'bold'}},
     alternateRowStyles:{fillColor:bw?[245]:[250,252,254]}});
   let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:134)+22;
   // ---- kartu rekap ----
