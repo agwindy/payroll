@@ -375,6 +375,20 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
   .rcpt{max-width:520px;margin:0 auto}
   /* FAB mengikuti lebar konten */
   .fab{right:max(24px,calc((100vw - 100px - 1180px)/2 + 24px))}
+  /* pop-up (sheet) desktop: modal tengah modern & proporsional */
+  .shwrap.on{display:flex;align-items:center;justify-content:center;padding:32px 32px 32px 128px;box-sizing:border-box}
+  .shdim{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .sheet{position:relative;left:auto;right:auto;bottom:auto;width:min(740px,100%);max-width:740px;max-height:min(88vh,920px);margin:0;border:1px solid var(--line);border-radius:24px;padding:30px 34px 34px;box-shadow:0 28px 70px rgba(8,20,16,.30),0 6px 20px rgba(8,20,16,.12);animation:shpop .22s ease;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  @keyframes shpop{from{transform:translateY(14px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+  .sheet::-webkit-scrollbar{width:8px}
+  .sheet::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .sheet::-webkit-scrollbar-track{background:transparent}
+  .grab{display:none}
+  .sheet h3{font-size:23px;letter-spacing:-.4px;margin:0 44px 20px 0}
+  .sheet-x{top:20px;right:20px;width:42px;height:42px;border-radius:14px}
+  .sheet-x:hover{opacity:.75}
+  .modal{padding:32px 32px 32px 128px}
+  .mbox{max-width:440px;padding:30px;border-radius:24px;box-shadow:0 28px 70px rgba(8,20,16,.28)}
   /* login versi desktop: kartu melayang di tengah */
   .auth{display:flex;align-items:center;justify-content:center;background:radial-gradient(1100px 560px at 12% 8%,#d8eee2 0%,transparent 55%),radial-gradient(900px 520px at 88% 92%,#cfe9dc 0%,transparent 55%),linear-gradient(150deg,#f0f8f3 0%,#deefe6 100%)}
   @keyframes aUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -1991,9 +2005,8 @@ function openCatatan(){go('catatan')}
             return idat;
         }
 
-        function canvasToPdfA4(canvas, fileName, fitOnePage) {
-            const PW = 595.28, PH = 841.89;
-            const pxW = 1123, pxH = 1587;
+        function canvasToPdfA4(canvas, fileName, fitOnePage, page) {
+            const PW = (page && page.w) || 595.28, PH = (page && page.h) || 841.89;
             let c = canvas;
             if (!fitOnePage && c.width > 2246) {
                 const s = 2246 / c.width;
@@ -2006,7 +2019,7 @@ function openCatatan(){go('catatan')}
                 tc.drawImage(c, 0, 0, t.width, t.height);
                 c = t;
             }
-            const fitW = 1684, fitH = 2380;
+            const fitW = Math.round(1684 * PW / 595.28), fitH = Math.round(2380 * PH / 841.89);
             if (fitOnePage && c.height > fitH) {
                 const s = Math.min(fitW / c.width, fitH / c.height);
                 const t = document.createElement('canvas');
@@ -2099,7 +2112,7 @@ function openCatatan(){go('catatan')}
             return canvasToPdfA4(canvas, fileName);
         }
 
-        async function htmlToPdfA4(html, fileName, fitOnePage, hostWidth, scale) {
+        async function htmlToPdfA4(html, fileName, fitOnePage, hostWidth, scale, page) {
             await ensureHtml2Canvas();
             const host = document.createElement('div');
             host.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + (hostWidth || 794) + 'px;background:#ffffff;z-index:-1;';
@@ -2111,7 +2124,7 @@ function openCatatan(){go('catatan')}
             } finally {
                 host.remove();
             }
-            return canvasToPdfA4(canvas, fileName, fitOnePage);
+            return canvasToPdfA4(canvas, fileName, fitOnePage, page);
         }
         const H2C_CDN_SOURCES = [
             './libs/html2canvas.min.js',
@@ -2511,7 +2524,7 @@ async function boot(){
   .toast2.hide2{opacity:0;transform:translateY(-10px);transition:.3s}
   .cmodal{position:fixed;inset:0;z-index:85;background:rgba(8,20,16,.5);display:none;align-items:center;justify-content:center;padding:24px}
   .cmodal.on{display:flex}
-  .cmbox{background:var(--card);border-radius:26px;padding:26px 22px;width:100%;max-width:360px;text-align:center;animation:pgin .25s ease}
+  .cmbox{background:var(--card);border-radius:26px;padding:28px 24px;width:100%;max-width:440px;text-align:center;animation:pgin .25s ease}
   .cmbox .cic{width:62px;height:62px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:27px}
   .cmbox h3{margin:0 0 8px;font-size:19px}
   .cmbox p{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:1.55}
