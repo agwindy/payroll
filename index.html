@@ -74,14 +74,17 @@ button{cursor:pointer;border:0;background:none}
 .stat2 .k{font-size:13px;color:var(--muted);font-weight:600}
 .stat2 .v{font-size:19px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat2 .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* chart css */
+/* chart css: tren gaji diterima (area chart modern) */
 .chart6{margin-top:12px}
-.chart6 .bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding:8px 2px 0}
-.chart6 .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-.chart6 .bar{width:100%;max-width:42px;border-radius:9px 9px 4px 4px;background:#bfe6d8}
-html[data-theme="dark"] .chart6 .bar{background:#2c5a4b}
-.chart6 .bar.now{background:linear-gradient(180deg,#19c391,var(--green))}
-.chart6 .m{font-size:11.5px;color:var(--muted);font-weight:600}
+.chart6 .thead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.trendinsight{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.trendinsight.up{background:var(--green-soft);color:var(--green-d)}
+.trendinsight.down{background:var(--red-bg);color:var(--red)}
+html[data-theme="dark"] .trendinsight.up{color:#4ade80}
+.trendsvg{width:100%;height:auto;display:block}
+@media(min-width:900px){.trendsvg{max-width:920px;margin:0 auto}}
+.trendpt{cursor:pointer}
+.trendpt:hover .dot{r:7}
 /* ---------- CHIPS ---------- */
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -532,8 +535,9 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
       <div class="card"><div class="k">Pengeluaran hari ini</div><div class="v num" id="stExp">Rp 0</div></div>
     </div>
     <div class="card chart6">
-      <div style="font-weight:800;margin-bottom:6px">Gaji diterima 6 bulan (juta Rp)</div>
-      <div class="bars" id="chart6"></div>
+      <div class="thead"><div><div style="font-weight:800;font-size:16px">Gaji diterima 6 bulan</div><div id="chart6Sub" style="font-size:12px;color:var(--muted);margin-top:2px">Total gaji diterima per bulan</div></div><span class="trendinsight up" id="chart6Insight" style="display:none"></span></div>
+      <div id="chart6"></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Ketuk titik untuk detail per bulan.</div>
     </div>
   </section>
 
@@ -1284,8 +1288,21 @@ function renderBeranda(){const cm=currentMonth();
   for(let i=5;i>=0;i--){const dt=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'))}
   const max2=Math.max(1,...months.map(m=>sum(db.payrolls.filter(p=>p.period===m).map(p=>p.received))));
   _trend=months.map(m=>({m,v:sum(db.payrolls.filter(p=>p.period===m).map(p=>p.received)),c:db.payrolls.filter(p=>p.period===m).length}));
-  $('chart6').innerHTML=_trend.map((t,i)=>{const ml=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+t.m.slice(5)-1];
-    return `<div class="b" style="cursor:pointer" onclick="trendTap(${i})"><div class="bv">${t.v>0?(t.v/1e6).toFixed(1):''}</div><div class="bar ${t.m===cm?'now':''}" style="height:${Math.max(4,Math.round(t.v/max2*100))}%"></div><div class="m">${ml}</div></div>`}).join('')}
+  {const W=640,H=240,pL=46,pR=18,pT=30,pB=32,pW=W-pL-pR,pH=H-pT-pB,baseY=pT+pH;
+  const yMax=(max2>1?max2*1.18:1e6);
+  const jt=v=>(v/1e6).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const pts=_trend.map((t,i)=>({x:+(pL+i*(pW/5)).toFixed(1),y:+(baseY-(t.v/yMax)*pH).toFixed(1),t,i}));
+  const clampY=y=>Math.max(pT,Math.min(baseY,y));
+  let line='M'+pts[0].x+','+pts[0].y;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];const lo=Math.min(p1.y,p2.y),hi=Math.max(p1.y,p2.y);const segY=y=>Math.max(lo,Math.min(hi,clampY(y)));line+=' C'+(p1.x+(p2.x-p0.x)/6).toFixed(1)+','+segY(p1.y+(p2.y-p0.y)/6).toFixed(1)+' '+(p2.x-(p3.x-p1.x)/6).toFixed(1)+','+segY(p2.y-(p3.y-p1.y)/6).toFixed(1)+' '+p2.x+','+p2.y}
+  const area=line+' L'+pts[pts.length-1].x+','+baseY+' L'+pts[0].x+','+baseY+' Z';
+  const grid=[0,.5,1].map(f=>{const y=baseY-f*pH;const lbl=f===0?'0':(f===1?jt(f*yMax)+' jt':jt(f*yMax));return `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" style="stroke:var(--line)" stroke-width="1" ${f>0?'stroke-dasharray="4 5"':''}/><text x="${pL-8}" y="${y+4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${lbl}</text>`}).join('');
+  const dots=pts.map(p=>{const ml=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+p.t.m.slice(5)-1];const now=p.t.m===cm;return `<g class="trendpt" onclick="trendTap(${p.i})"><title>${formatMonthYear(p.t.m)} — ${rupiah(p.t.v)} (${p.t.c} payroll)</title><circle cx="${p.x}" cy="${p.y}" r="18" fill="transparent"/>${now?`<circle cx="${p.x}" cy="${p.y}" r="11" fill="#12a37e" opacity=".18"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${now?6.5:5}" fill="#fff" stroke="#0e8a6b" stroke-width="3"/><text x="${p.i===0?p.x-4:(p.i===5?p.x+4:p.x)}" y="${p.y-13}" text-anchor="${p.i===0?'start':(p.i===5?'end':'middle')}" font-size="13" font-weight="800" style="fill:var(--text)">${p.t.v>0?jt(p.t.v):'0'}</text><text x="${p.x}" y="${baseY+21}" text-anchor="middle" font-size="12" font-weight="${now?'800':'600'}" style="fill:${now?'var(--green-d)':'var(--muted)'}">${ml}</text></g>`}).join('');
+  $('chart6').innerHTML=`<svg class="trendsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik gaji diterima 6 bulan"><defs><linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12a37e" stop-opacity=".32"/><stop offset="1" stop-color="#12a37e" stop-opacity=".02"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#trendGrad)"/><path d="${line}" fill="none" stroke="#0e8a6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
+  const withData=_trend.filter(t=>t.c>0);const tot6=sum(_trend.map(t=>t.v));const avg6=withData.length?tot6/withData.length:0;
+  const sub=$('chart6Sub');if(sub)sub.textContent='Total '+rupiah(tot6)+' · Rata-rata '+rupiah(avg6)+'/bln';
+  const ins=$('chart6Insight');const li=_trend.map((t,i)=>t.c>0?i:-1).filter(i=>i>=0).pop();
+  if(ins){if(li>0&&_trend[li-1].v>0){const d=Math.round((_trend[li].v-_trend[li-1].v)/_trend[li-1].v*1000)/10;const ml2=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];ins.style.display='inline-flex';ins.className='trendinsight '+(d>=0?'up':'down');ins.textContent=(d>=0?'▲ ':'▼ ')+Math.abs(d).toLocaleString('id-ID')+'% '+ml2[+_trend[li].m.slice(5)-1]+' vs '+ml2[+_trend[li-1].m.slice(5)-1]}else ins.style.display='none'}}}
 
 /* ================= KARYAWAN ================= */
 /* ================= JABATAN KUSTOM ================= */
