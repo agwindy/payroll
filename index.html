@@ -148,6 +148,7 @@ body.dark .ferr,html[data-theme="dark"] .ferr{color:var(--red)}
 @keyframes shup{from{transform:translateY(60px);opacity:.6}to{transform:none;opacity:1}}
 .grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:6px auto 14px}
 .sheet h3{margin:2px 0 16px;font-size:20px}
+.repgrp{font-size:13px;font-weight:800;color:var(--green);margin:14px 2px 8px}
 /* ---------- RECEIPT (slip) ---------- */
 #slipBox{margin:0 -20px}
 .rcpt{position:relative;background:var(--card);border-radius:0;padding:26px 22px 30px;box-shadow:var(--shadow)}
@@ -351,6 +352,9 @@ html[data-theme="dark"] .notice2.info{color:#4ade80}
   /* daftar kartu -> 2 kolom */
   #empList,#histList,#repList,#raList,#expList,#rnList{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   #empList .lcard,#histList .lcard,#repList .lcard,#raList .lcard,#expList .lcard,#rnList .lcard{margin-top:0}
+  /* header grup jabatan di laporan membentang penuh agar urutan kartu terbaca kiri-ke-kanan */
+  #repList .repgrp{grid-column:1/-1;font-size:15px;margin:20px 2px 2px}
+  #repList .repgrp:first-child{margin-top:2px}
   /* statistik mengisi lebar */
   .stat2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
   /* wizard pilih karyawan 2 kolom */
@@ -1778,7 +1782,7 @@ async function shareRaPdf(){await shareBlobPDF(buildRaPdf,'Laporan Reward Audit'
 function setSlipPer(v){slipPer=v;
   const pf=resolvePeriod(v);if(pf){const l=db.payrolls.filter(x=>x.period===pf).sort((a,b)=>a.name.localeCompare(b.name));if(l.length)slipSelId=l[0].id}
   renderSlipScreen()}
-function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div style="font-size:13px;font-weight:800;color:var(--green);margin:14px 2px 8px">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}${p.receivedFlag?` <span style="color:#0b6e55">✓</span>`:``}</div></div></div>`});return html}
+function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div class="repgrp">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}${p.receivedFlag?` <span style="color:#0b6e55">✓</span>`:``}</div></div></div>`});return html}
 function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setRepFilter');
   const rows=reportRows();const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const rpos=[...new Set(rows.map(p=>p.position))].sort((a,b)=>positionOrder(a)-positionOrder(b)||String(a).localeCompare(String(b),'id'));
