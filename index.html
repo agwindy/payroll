@@ -69,13 +69,15 @@ button{cursor:pointer;border:0;background:none}
 .perdd-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 14px;font-size:12.5px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;cursor:pointer}
 .perdd-btn:hover{background:rgba(255,255,255,.3)}
 .perdd-car{font-size:11px;opacity:.9}
-.perdd-menu{position:fixed;min-width:230px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(8,20,16,.28);padding:6px;display:none;z-index:80;max-height:280px;overflow:auto}
+.perdd-menu{position:fixed;min-width:230px;max-width:calc(100vw - 16px);background:var(--card);opacity:1;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 54px rgba(8,20,16,.34),0 4px 14px rgba(8,20,16,.16);padding:6px;display:none;z-index:80;max-height:280px;overflow:auto}
 .perdd-menu.on{display:block;animation:perpop .16s ease}
 @keyframes perpop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .perdd-it{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 12px;border:0;background:transparent;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer}
-.perdd-it:hover{background:var(--green-soft)}
-.perdd-it.on{background:var(--green-soft);color:var(--green-d);font-weight:800}
-html[data-theme="dark"] .perdd-it.on{color:#4ade80}
+.perdd-it:hover{background:#d7f0e4}
+html[data-theme="dark"] .perdd-it:hover{background:#1d4a3a}
+.perdd-it.on{background:var(--green);color:#fff;font-weight:800}
+.perdd-it.on:hover{background:var(--green-d)}
+html[data-theme="dark"] .perdd-it.on{color:#fff}
 /* warning banners */
 .banner{display:flex;align-items:center;gap:10px;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:600;margin-top:12px;line-height:1.45}
 .banner.warn{background:var(--amber-bg);color:var(--amber)}
