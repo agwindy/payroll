@@ -510,37 +510,6 @@ html[data-theme="dark"] .bnav button.on{color:#4ade80}
 }
 @media (max-width:899px){.stat2 .v{font-size:16.5px}.stat2 .card{padding:14px 15px}.kic{width:28px;height:28px;min-width:28px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* ===== Redesign login 2026-12-02 ===== */
-.auth{background:var(--bg)}
-.authhero{height:238px}
-html[data-theme="dark"] .authhero svg{filter:brightness(.82)}
-.authicon{width:84px;height:84px;margin:-46px 0 0 24px;border-radius:24px;z-index:3;box-shadow:0 0 0 5px var(--card),0 14px 28px rgba(14,138,107,.35)}
-.authicon svg{border-radius:24px}
-.authbody{background:var(--card);border-radius:28px 28px 0 0;margin-top:-26px;padding:28px 24px 34px;box-shadow:0 -14px 34px rgba(12,40,30,.10);min-height:54vh}
-.authbody h1{font-size:32px;font-weight:800;letter-spacing:-.6px}
-.authbody h1:before{content:'';display:block;width:46px;height:6px;border-radius:99px;background:linear-gradient(90deg,#13a87f,#0b6e55);margin-bottom:12px}
-.flab{display:block;font-size:13px;font-weight:800;color:var(--text);margin:14px 0 7px 2px}
-.auth .inw{margin-bottom:4px}
-.auth .inp{min-height:56px;border-radius:16px;background:var(--bg);font-size:16px}
-.auth .btn.pri{min-height:56px;font-size:16px;margin-top:14px}
-.authrow{margin:12px 0 4px}
-.authtrust{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:20px;color:var(--muted);font-size:12.5px;font-weight:600;text-align:center}
-.authwave{opacity:.5}
-#loading{background:radial-gradient(700px 420px at 50% 38%,var(--green-soft),var(--bg) 72%)}
-.spin{border-width:5px}
-@media (min-width:900px){
-  .auth{background:radial-gradient(1100px 560px at 12% 8%,#cdeede 0%,transparent 55%),radial-gradient(900px 520px at 88% 92%,#bfe6d3 0%,transparent 55%),linear-gradient(150deg,#eef7f1 0%,#d9eee2 100%)}
-  html[data-theme="dark"] .auth{background:radial-gradient(1100px 560px at 12% 8%,#123528 0%,transparent 55%),radial-gradient(900px 520px at 88% 92%,#0e2a20 0%,transparent 55%),linear-gradient(150deg,#0a1712 0%,#0d2018 100%)}
-  .authwrap{max-width:980px;border-radius:28px;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
-  .authbody{border-radius:0;margin-top:0;box-shadow:none;padding:56px 60px;min-height:0}
-  .authbody h1{font-size:34px}
-  .authbrand{left:0;right:auto;width:47%;height:42%;z-index:3;justify-content:flex-end;padding:30px 34px 28px;gap:7px;background:linear-gradient(180deg,transparent 0%,rgba(5,64,49,.72) 30%,rgba(5,64,49,.98) 52%)}
-  .abadge{align-self:flex-start;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.3px;margin-bottom:8px}
-  .authbrand b{font-size:21px;letter-spacing:-.3px}
-  .authbrand b:before{content:''}
-  .authfeats{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0}
-  .authfeats li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);backdrop-filter:blur(6px);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
-}
 /* ===== Proporsi dashboard & animasi tab 2026-12-03 ===== */
 /* topbar sticky: bayangan + garis agar konten yang meluncur di bawahnya terbaca disengaja */
 .topbar{background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 10px 22px rgba(12,40,30,.07)}
@@ -582,43 +551,6 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 @keyframes scrItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .bnav button.on .ic{animation:icPop .32s ease}
 @keyframes icPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
-/* ===== Login modern sudut tegas 2026-12-03 (tanpa kotak rounded) ===== */
-/* chip desktop: membungkus ke baris baru, tidak terpotong scroll */
-@media (min-width:900px){
-  .chips{flex-wrap:wrap;overflow-x:visible;row-gap:8px}
-}
-/* login: gaya garis bawah modern, semua sudut tegas */
-.auth .flab{font-size:11.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
-.auth .inp{border-radius:0;border:0;border-bottom:2px solid var(--line);background:transparent;padding:14px 2px;min-height:52px;font-size:16px;box-shadow:none}
-.auth .inp:focus{border-bottom-color:var(--green);box-shadow:0 1px 0 0 var(--green)}
-.auth .btn{border-radius:0;letter-spacing:.3px}
-.auth .btn.pri{box-shadow:0 10px 22px rgba(14,138,107,.28)}
-.auth .eye{border-radius:0}
-.auth .authtrust{letter-spacing:.2px}
-.authicon{border-radius:0}
-.authbody{border-radius:0;box-shadow:0 -4px 0 0 var(--green),0 -18px 34px rgba(12,40,30,.10)}
-.authbody h1{letter-spacing:-.5px}
-.authbody h1:before{border-radius:0;width:56px;height:5px}
-.authfeats li{border-radius:0;border-left:3px solid #7bd8bd}
-.authbadge{border-radius:0}
-@media (min-width:900px){
-  .auth{padding:0;background:var(--bg)}
-  .authwrap{max-width:none;width:100%;min-height:100vh;border-radius:0;border:0;box-shadow:none}
-  .authhero{flex:0 0 46%}
-  .authhero:after{display:none}
-  .authbody{box-shadow:none;padding:64px 76px}
-  .authbrand{padding:34px 40px 32px}
-  .authbrand b{font-size:20px}
-}
-/* perbaikan QA login tegas: ikon field, badge, motto foto, ikon mobile */
-.auth .inw .inp{padding-left:40px}
-.auth .inw .ic{left:8px}
-.abadge{border-radius:0}
-.authicon{overflow:hidden}
-.authicon svg{transform:scale(1.22)}
-@media (min-width:900px){
-  .authbrand{height:50%;background:linear-gradient(180deg,transparent 0%,rgba(5,64,49,.94) 10%,rgba(5,64,49,1) 20%)}
-}
 /* ===== Bar aksi wizard tidak melayang 2026-12-03 ===== */
 .sticky-act{position:sticky;left:auto;right:auto;bottom:calc(82px + env(safe-area-inset-bottom));max-width:none;margin:16px 0 4px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);z-index:24}
 @media (min-width:900px){
@@ -633,7 +565,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 <div id="authScreen" class="auth" style="display:none">
   <div class="authwrap">
     <div class="authhero"><svg viewBox="0 0 400 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="agsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79d3ae"/><stop offset="1" stop-color="#e9f8f0"/></linearGradient>
+      <defs><linearGradient id="agsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ecdf3"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
       <linearGradient id="agic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6e55"/><stop offset="1" stop-color="#12a37e"/></linearGradient></defs>
       <rect width="400" height="212" fill="url(#agsky)"/>
       <circle cx="332" cy="40" r="38" fill="#fff3c4" opacity=".3"/>
@@ -654,7 +586,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
       <rect x="310" y="122" width="64" height="36" rx="4" fill="#ffffff" stroke="#0e8a6b" stroke-width="3"/>
       <rect x="310" y="113" width="64" height="12" rx="4" fill="#0e8a6b"/>
     </svg></div>
-    <div class="authbrand"><span class="abadge">⛽ Payroll SPBU 3417603</span><b>Disiplin • Pelayanan • Profesional</b><span>Sistem Informasi &amp; Manajemen Payroll SPBU 34.17603</span><ul class="authfeats"><li>✓ Payroll &amp; kasbon otomatis</li><li>✓ Laporan &amp; slip PDF</li><li>✓ Data tersimpan aman</li></ul></div>
+    <div class="authbrand"><b>Disiplin • Pelayanan • Profesional</b><span>SPBU 34.17603 — Sistem Informasi &amp; Manajemen Payroll</span></div>
     <div class="authicon"><svg viewBox="0 0 76 76" aria-label="SPBU 3417603">
       <rect width="76" height="76" rx="19" fill="url(#agic)"/>
       <rect x="24" y="14" width="24" height="40" rx="6" fill="#ffffff"/>
@@ -668,8 +600,8 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
       <h1 id="authTitle">Masuk</h1>
       <p id="authMessage">Masukkan email dan kata sandi untuk mengelola payroll SPBU 3417603.</p>
       <div id="vLogin">
-        <label class="flab" for="authEmail">Email</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="authEmail" type="email" placeholder="Email" autocomplete="email"></div>
-        <label class="flab" for="authPassword">Kata sandi</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="authPassword" type="password" placeholder="Kata sandi" autocomplete="current-password"><button type="button" class="eye" onclick="toggleEye('authPassword',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="authEmail" type="email" placeholder="Email" autocomplete="email"></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="authPassword" type="password" placeholder="Kata sandi" autocomplete="current-password"><button type="button" class="eye" onclick="toggleEye('authPassword',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="authrow">
           <label class="remember"><input type="checkbox" id="authRemember" checked> Ingat saya</label>
           <button class="lnk" onclick="setAuthMode('reset')">Lupa kata sandi?</button>
@@ -679,24 +611,23 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
         <div class="authswap" style="margin:16px 0 30px">Belum punya akun? <button class="lnk" onclick="setAuthMode('signup')">Daftar di sini</button></div>
       </div>
       <div id="vSignup" style="display:none">
-        <label class="flab" for="signupEmail">Email</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="signupEmail" type="email" placeholder="Email" autocomplete="email"></div>
-        <label class="flab" for="signupPassword">Kata sandi</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="signupPassword" type="password" placeholder="Kata sandi (min 6 karakter)" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('signupPassword',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-        <label class="flab" for="signupPasswordConfirm">Konfirmasi kata sandi</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="signupPasswordConfirm" type="password" placeholder="Konfirmasi kata sandi" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('signupPasswordConfirm',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="signupEmail" type="email" placeholder="Email" autocomplete="email"></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="signupPassword" type="password" placeholder="Kata sandi (min 6 karakter)" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('signupPassword',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="signupPasswordConfirm" type="password" placeholder="Konfirmasi kata sandi" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('signupPasswordConfirm',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <button class="btn pri" onclick="signUp()">Daftar</button>
         <div class="authswap">Sudah punya akun? <button class="lnk" onclick="setAuthMode('login')">Masuk di sini</button></div>
       </div>
       <div id="vReset" style="display:none">
-        <label class="flab" for="resetEmail">Email terdaftar</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="resetEmail" type="email" placeholder="Email terdaftar"></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="resetEmail" type="email" placeholder="Email terdaftar"></div>
         <button class="btn pri" onclick="sendResetLink()">Kirim Link Reset</button>
         <div class="authswap">Kembali ke <button class="lnk" onclick="setAuthMode('login')">Masuk</button></div>
       </div>
       <div id="vResetPass" style="display:none">
-        <label class="flab" for="newPass">Kata sandi baru</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="newPass" type="password" placeholder="Kata sandi baru (min 6 karakter)"><button type="button" class="eye" onclick="toggleEye('newPass',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-        <label class="flab" for="newPassConfirm">Konfirmasi kata sandi baru</label><div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="newPassConfirm" type="password" placeholder="Konfirmasi kata sandi baru"><button type="button" class="eye" onclick="toggleEye('newPassConfirm',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="newPass" type="password" placeholder="Kata sandi baru (min 6 karakter)"><button type="button" class="eye" onclick="toggleEye('newPass',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="newPassConfirm" type="password" placeholder="Konfirmasi kata sandi baru"><button type="button" class="eye" onclick="toggleEye('newPassConfirm',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <button class="btn pri" onclick="updatePasswordNew()">Simpan Kata Sandi</button>
       </div>
       <div id="authSetup" class="ferr" style="margin-top:12px"></div>
-      <div class="authtrust">🔒 Koneksi aman · Data payroll tersimpan terenkripsi di cloud</div>
     </div>
     <svg class="authwave" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46 C 70 12, 150 58, 230 32 S 370 48, 400 26 V70 H0 Z" fill="#bfe6d8"/><path d="M0 56 C 90 30, 170 66, 250 46 S 380 58, 400 44 V70 H0 Z" fill="#a9dcc9"/></svg>
   </div>
