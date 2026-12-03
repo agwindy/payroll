@@ -582,6 +582,48 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 @keyframes scrItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .bnav button.on .ic{animation:icPop .32s ease}
 @keyframes icPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* ===== Login modern sudut tegas 2026-12-03 (tanpa kotak rounded) ===== */
+/* chip desktop: membungkus ke baris baru, tidak terpotong scroll */
+@media (min-width:900px){
+  .chips{flex-wrap:wrap;overflow-x:visible;row-gap:8px}
+}
+/* login: gaya garis bawah modern, semua sudut tegas */
+.auth .flab{font-size:11.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.auth .inp{border-radius:0;border:0;border-bottom:2px solid var(--line);background:transparent;padding:14px 2px;min-height:52px;font-size:16px;box-shadow:none}
+.auth .inp:focus{border-bottom-color:var(--green);box-shadow:0 1px 0 0 var(--green)}
+.auth .btn{border-radius:0;letter-spacing:.3px}
+.auth .btn.pri{box-shadow:0 10px 22px rgba(14,138,107,.28)}
+.auth .eye{border-radius:0}
+.auth .authtrust{letter-spacing:.2px}
+.authicon{border-radius:0}
+.authbody{border-radius:0;box-shadow:0 -4px 0 0 var(--green),0 -18px 34px rgba(12,40,30,.10)}
+.authbody h1{letter-spacing:-.5px}
+.authbody h1:before{border-radius:0;width:56px;height:5px}
+.authfeats li{border-radius:0;border-left:3px solid #7bd8bd}
+.authbadge{border-radius:0}
+@media (min-width:900px){
+  .auth{padding:0;background:var(--bg)}
+  .authwrap{max-width:none;width:100%;min-height:100vh;border-radius:0;border:0;box-shadow:none}
+  .authhero{flex:0 0 46%}
+  .authhero:after{display:none}
+  .authbody{box-shadow:none;padding:64px 76px}
+  .authbrand{padding:34px 40px 32px}
+  .authbrand b{font-size:20px}
+}
+/* perbaikan QA login tegas: ikon field, badge, motto foto, ikon mobile */
+.auth .inw .inp{padding-left:40px}
+.auth .inw .ic{left:8px}
+.abadge{border-radius:0}
+.authicon{overflow:hidden}
+.authicon svg{transform:scale(1.22)}
+@media (min-width:900px){
+  .authbrand{height:50%;background:linear-gradient(180deg,transparent 0%,rgba(5,64,49,.94) 10%,rgba(5,64,49,1) 20%)}
+}
+/* ===== Bar aksi wizard tidak melayang 2026-12-03 ===== */
+.sticky-act{position:sticky;left:auto;right:auto;bottom:calc(82px + env(safe-area-inset-bottom));max-width:none;margin:16px 0 4px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);z-index:24}
+@media (min-width:900px){
+  .sticky-act{bottom:20px}
+}
 </style>
 </head>
 <body>
