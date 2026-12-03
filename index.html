@@ -195,7 +195,7 @@ html[data-theme="dark"] .rtotal b{color:#4ade80}
 .mbox .desc{font-size:13.5px;color:var(--muted);margin-bottom:14px;line-height:1.5}
 .pin{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:14px;text-align:center;font-size:24px;font-weight:800;letter-spacing:12px;background:var(--bg);outline:none}
 /* ---------- TOAST ---------- */
-#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 32px))}
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 32px))}
 .toast{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:14px;padding:12px 15px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.15);animation:pgin .25s ease}
 .toast.err{border-left-color:var(--red)}
 .toast.warn{border-left-color:#e0a800}
@@ -551,6 +551,9 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 @keyframes scrItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .bnav button.on .ic{animation:icPop .32s ease}
 @keyframes icPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* ===== Tombol auth nonaktif saat kosong 2026-12-03 ===== */
+.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed;transform:none}
+
 /* ===== Bar aksi wizard tidak melayang 2026-12-03 ===== */
 .sticky-act{position:sticky;left:auto;right:auto;bottom:calc(82px + env(safe-area-inset-bottom));max-width:none;margin:16px 0 4px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);z-index:24}
 @media (min-width:900px){
@@ -606,7 +609,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
           <label class="remember"><input type="checkbox" id="authRemember" checked> Ingat saya</label>
           <button class="lnk" onclick="setAuthMode('reset')">Lupa kata sandi?</button>
         </div>
-        <button class="btn pri" onclick="signIn()">Masuk</button>
+        <button class="btn pri" id="btnLogin" onclick="signIn()" disabled>Masuk</button>
         <div class="divider">atau</div>
         <div class="authswap" style="margin:16px 0 30px">Belum punya akun? <button class="lnk" onclick="setAuthMode('signup')">Daftar di sini</button></div>
       </div>
@@ -614,18 +617,18 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
         <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="signupEmail" type="email" placeholder="Email" autocomplete="email"></div>
         <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="signupPassword" type="password" placeholder="Kata sandi (min 6 karakter)" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('signupPassword',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="signupPasswordConfirm" type="password" placeholder="Konfirmasi kata sandi" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('signupPasswordConfirm',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-        <button class="btn pri" onclick="signUp()">Daftar</button>
+        <button class="btn pri" id="btnSignup" onclick="signUp()" disabled>Daftar</button>
         <div class="authswap">Sudah punya akun? <button class="lnk" onclick="setAuthMode('login')">Masuk di sini</button></div>
       </div>
       <div id="vReset" style="display:none">
         <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span><input class="inp" id="resetEmail" type="email" placeholder="Email terdaftar"></div>
-        <button class="btn pri" onclick="sendResetLink()">Kirim Link Reset</button>
+        <button class="btn pri" id="btnReset" onclick="sendResetLink()" disabled>Kirim Link Reset</button>
         <div class="authswap">Kembali ke <button class="lnk" onclick="setAuthMode('login')">Masuk</button></div>
       </div>
       <div id="vResetPass" style="display:none">
         <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="newPass" type="password" placeholder="Kata sandi baru (min 6 karakter)"><button type="button" class="eye" onclick="toggleEye('newPass',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="inw"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input class="inp" id="newPassConfirm" type="password" placeholder="Konfirmasi kata sandi baru"><button type="button" class="eye" onclick="toggleEye('newPassConfirm',this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-        <button class="btn pri" onclick="updatePasswordNew()">Simpan Kata Sandi</button>
+        <button class="btn pri" id="btnNewPass" onclick="updatePasswordNew()" disabled>Simpan Kata Sandi</button>
       </div>
       <div id="authSetup" class="ferr" style="margin-top:12px"></div>
     </div>
@@ -1052,6 +1055,9 @@ function showApp(v){$('authScreen').style.display=v?'none':'flex';$('app').style
 /* ================= AUTH ================= */
 let authMode='login';
 let recoveryMode=false;
+function authGate(){const v=id=>($(id)?.value||'').trim();const set=(id,ok)=>{const b=$(id);if(b)b.disabled=!ok};set('btnLogin',!!(v('authEmail')&&$('authPassword')?.value));set('btnSignup',!!(v('signupEmail')&&$('signupPassword')?.value&&$('signupPasswordConfirm')?.value));set('btnReset',!!v('resetEmail'));set('btnNewPass',!!($('newPass')?.value&&$('newPassConfirm')?.value))}
+document.addEventListener('input',e=>{if(['authEmail','authPassword','signupEmail','signupPassword','signupPasswordConfirm','resetEmail','newPass','newPassConfirm'].includes(e.target?.id))authGate()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const map={authEmail:'btnLogin',authPassword:'btnLogin',signupEmail:'btnSignup',signupPassword:'btnSignup',signupPasswordConfirm:'btnSignup',resetEmail:'btnReset',newPass:'btnNewPass',newPassConfirm:'btnNewPass'};const b=$(map[e.target?.id]||'');if(b&&!b.disabled)b.click()});
 function setAuthMode(m){authMode=m;
   const T={login:['Masuk','Masukkan email dan kata sandi untuk mengelola payroll SPBU 3417603.'],
     signup:['Daftar','Buat akun untuk mengakses aplikasi SPBU 3417603.'],
@@ -1062,12 +1068,12 @@ function setAuthMode(m){authMode=m;
   $('vSignup').style.display=m==='signup'?'block':'none';
   $('vReset').style.display=m==='reset'?'block':'none';
   $('vResetPass').style.display=m==='resetpass'?'block':'none';
-  $('authSetup').classList.remove('on')}
+  $('authSetup').classList.remove('on');authGate()}
 async function sendResetLink(){try{
   const email=$('resetEmail').value.trim();
   if(!email){toast('Masukkan alamat email.','warn');return}
   showLoading(true);
-  await getSupabaseClient().auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  const {error}=await getSupabaseClient().auth.resetPasswordForEmail(email,{redirectTo:location.href});if(error){hideLoadingSoft();authErr(error);return}
   hideLoadingSoft();toast('Tautan reset telah dikirim. Cek email Anda (cek juga folder spam).');
   setAuthMode('login');
  }catch(e){hideLoadingSoft();authErr(e)}}
@@ -1076,7 +1082,7 @@ async function updatePasswordNew(){try{
   if(p.length<6){toast('Kata sandi minimal 6 karakter.','warn');return}
   if(p!==c){toast('Kata sandi tidak cocok.','warn');return}
   showLoading(true);
-  await getSupabaseClient().auth.updateUser({password:p});
+  const {error}=await getSupabaseClient().auth.updateUser({password:p});if(error){hideLoadingSoft();authErr(error);return}
   recoveryMode=false;
   toast('Kata sandi berhasil diubah. Silakan masuk.');
   await getSupabaseClient().auth.signOut().catch(()=>{});
@@ -1088,9 +1094,9 @@ const EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" strok
 function toggleEye(id,btn){const i=$(id);if(!i)return;const show=i.type==='password';i.type=show?'text':'password';btn.innerHTML=show?EYE_OFF:EYE_ON;btn.style.color=show?'var(--green)':'var(--muted)'}
 async function signIn(){try{
   try{if($('authRemember')?.checked)localStorage.setItem('spbu_email',$('authEmail').value.trim());else localStorage.removeItem('spbu_email')}catch(_){}
-  showLoading(true);await getSupabaseClient().auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});toast('Login berhasil. Selamat datang!','ok');await boot()}catch(e){showLoading(false);authErr(e)}}
+  const em=$('authEmail').value.trim(),pw=$('authPassword').value;if(!em||!pw){toast('Email dan kata sandi wajib diisi.','warn');return}showLoading(true);const {error}=await getSupabaseClient().auth.signInWithPassword({email:em,password:pw});if(error){showLoading(false);authErr(error);return}toast('Login berhasil. Selamat datang!','ok');await boot()}catch(e){showLoading(false);authErr(e)}}
 async function signUp(){try{const p=$('signupPassword').value,c=$('signupPasswordConfirm').value;const s=$('authSetup');if(p.length<6){s.textContent='Password minimal 6 karakter.';s.classList.add('on');return}if(p!==c){s.textContent='Password tidak cocok.';s.classList.add('on');return}
-  await getSupabaseClient().auth.signUp({email:$('signupEmail').value.trim(),password:p});toast('Akun berhasil dibuat. Silakan masuk.');setAuthMode('login')}catch(e){authErr(e)}}
+  const {error}=await getSupabaseClient().auth.signUp({email:$('signupEmail').value.trim(),password:p});if(error){authErr(error);return}toast('Akun berhasil dibuat. Silakan masuk.');setAuthMode('login')}catch(e){authErr(e)}}
 function authErr(e){const m=String(e?.message||e);
   toast(/invalid login/i.test(m)?'Login gagal. Email atau kata sandi salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m,'err');
   const s=$('authSetup');s.textContent=/invalid login/i.test(m)?'Email atau password salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m;s.classList.add('on')}
