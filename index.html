@@ -1055,6 +1055,7 @@ function showApp(v){$('authScreen').style.display=v?'none':'flex';$('app').style
 /* ================= AUTH ================= */
 let authMode='login';
 let recoveryMode=false;
+function authBusy(b,on,label){if(!b)return;if(on){b.dataset.lbl=b.textContent;b.disabled=true;b.textContent=label||'Memproses…'}else{b.textContent=b.dataset.lbl||b.textContent;authGate()}}
 function authGate(){const v=id=>($(id)?.value||'').trim();const set=(id,ok)=>{const b=$(id);if(b)b.disabled=!ok};set('btnLogin',!!(v('authEmail')&&$('authPassword')?.value));set('btnSignup',!!(v('signupEmail')&&$('signupPassword')?.value&&$('signupPasswordConfirm')?.value));set('btnReset',!!v('resetEmail'));set('btnNewPass',!!($('newPass')?.value&&$('newPassConfirm')?.value))}
 document.addEventListener('input',e=>{if(['authEmail','authPassword','signupEmail','signupPassword','signupPasswordConfirm','resetEmail','newPass','newPassConfirm'].includes(e.target?.id))authGate()});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const map={authEmail:'btnLogin',authPassword:'btnLogin',signupEmail:'btnSignup',signupPassword:'btnSignup',signupPasswordConfirm:'btnSignup',resetEmail:'btnReset',newPass:'btnNewPass',newPassConfirm:'btnNewPass'};const b=$(map[e.target?.id]||'');if(b&&!b.disabled)b.click()});
@@ -1072,31 +1073,31 @@ function setAuthMode(m){authMode=m;
 async function sendResetLink(){try{
   const email=$('resetEmail').value.trim();
   if(!email){toast('Masukkan alamat email.','warn');return}
-  showLoading(true);
-  const {error}=await getSupabaseClient().auth.resetPasswordForEmail(email,{redirectTo:location.href});if(error){hideLoadingSoft();authErr(error);return}
-  hideLoadingSoft();toast('Tautan reset telah dikirim. Cek email Anda (cek juga folder spam).');
+  const b=$('btnReset');authBusy(b,true);
+  const {error}=await getSupabaseClient().auth.resetPasswordForEmail(email,{redirectTo:location.href});authBusy(b,false);if(error){authErr(error);return}
+  toast('Tautan reset telah dikirim. Cek email Anda (cek juga folder spam).');
   setAuthMode('login');
- }catch(e){hideLoadingSoft();authErr(e)}}
+ }catch(e){authBusy($('btnReset'),false);authErr(e)}}
 async function updatePasswordNew(){try{
   const p=$('newPass').value,c=$('newPassConfirm').value;
   if(p.length<6){toast('Kata sandi minimal 6 karakter.','warn');return}
   if(p!==c){toast('Kata sandi tidak cocok.','warn');return}
-  showLoading(true);
-  const {error}=await getSupabaseClient().auth.updateUser({password:p});if(error){hideLoadingSoft();authErr(error);return}
+  const b=$('btnNewPass');authBusy(b,true);
+  const {error}=await getSupabaseClient().auth.updateUser({password:p});authBusy(b,false);if(error){authErr(error);return}
   recoveryMode=false;
   toast('Kata sandi berhasil diubah. Silakan masuk.');
   await getSupabaseClient().auth.signOut().catch(()=>{});
-  hideLoadingSoft();setAuthMode('login');
- }catch(e){hideLoadingSoft();authErr(e)}}
+  setAuthMode('login');
+ }catch(e){authBusy($('btnNewPass'),false);authErr(e)}}
 function hideLoadingSoft(){showLoading(false)}
 const EYE_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="22" y2="22"/></svg>';
 function toggleEye(id,btn){const i=$(id);if(!i)return;const show=i.type==='password';i.type=show?'text':'password';btn.innerHTML=show?EYE_OFF:EYE_ON;btn.style.color=show?'var(--green)':'var(--muted)'}
 async function signIn(){try{
   try{if($('authRemember')?.checked)localStorage.setItem('spbu_email',$('authEmail').value.trim());else localStorage.removeItem('spbu_email')}catch(_){}
-  const em=$('authEmail').value.trim(),pw=$('authPassword').value;if(!em||!pw){toast('Email dan kata sandi wajib diisi.','warn');return}showLoading(true);const {error}=await getSupabaseClient().auth.signInWithPassword({email:em,password:pw});if(error){showLoading(false);authErr(error);return}toast('Login berhasil. Selamat datang!','ok');await boot()}catch(e){showLoading(false);authErr(e)}}
+  const em=$('authEmail').value.trim(),pw=$('authPassword').value;if(!em||!pw){toast('Email dan kata sandi wajib diisi.','warn');return}const b=$('btnLogin');authBusy(b,true);try{const {error}=await getSupabaseClient().auth.signInWithPassword({email:em,password:pw});authBusy(b,false);if(error){authErr(error);return}toast('Login berhasil. Selamat datang!','ok');showLoading(true);await boot()}catch(e){authBusy(b,false);authErr(e)}}catch(e){authErr(e)}}
 async function signUp(){try{const p=$('signupPassword').value,c=$('signupPasswordConfirm').value;const s=$('authSetup');if(p.length<6){s.textContent='Password minimal 6 karakter.';s.classList.add('on');return}if(p!==c){s.textContent='Password tidak cocok.';s.classList.add('on');return}
-  const {error}=await getSupabaseClient().auth.signUp({email:$('signupEmail').value.trim(),password:p});if(error){authErr(error);return}toast('Akun berhasil dibuat. Silakan masuk.');setAuthMode('login')}catch(e){authErr(e)}}
+  const b=$('btnSignup');authBusy(b,true);const {error}=await getSupabaseClient().auth.signUp({email:$('signupEmail').value.trim(),password:p});authBusy(b,false);if(error){authErr(error);return}toast('Akun berhasil dibuat. Silakan masuk.');setAuthMode('login')}catch(e){authBusy($('btnSignup'),false);authErr(e)}}
 function authErr(e){const m=String(e?.message||e);
   toast(/invalid login/i.test(m)?'Login gagal. Email atau kata sandi salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m,'err');
   const s=$('authSetup');s.textContent=/invalid login/i.test(m)?'Email atau password salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m;s.classList.add('on')}
