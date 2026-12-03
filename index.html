@@ -541,6 +541,47 @@ html[data-theme="dark"] .authhero svg{filter:brightness(.82)}
   .authfeats{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0}
   .authfeats li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);backdrop-filter:blur(6px);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
 }
+/* ===== Proporsi dashboard & animasi tab 2026-12-03 ===== */
+/* topbar sticky: bayangan + garis agar konten yang meluncur di bawahnya terbaca disengaja */
+.topbar{background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 10px 22px rgba(12,40,30,.07)}
+/* judul kartu Beranda seragam */
+.ctitle{font-size:16px;font-weight:800;letter-spacing:-.2px;margin-bottom:10px}
+/* donut proporsional: lebih ramping, legenda rapat */
+#posChart svg{width:138px;height:138px;flex:none}
+#posChart>div{gap:6px!important}
+/* ringkasan mengisi tinggi kartu: baris lega + blok progress */
+#paySummary .rrow{padding:11px 0;font-size:15px}
+.rprog{margin-top:16px;background:var(--green-soft);border-radius:14px;padding:13px 15px}
+.rprog-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--green-d)}
+html[data-theme="dark"] .rprog-t{color:#4ade80}
+.rprog-bar{height:9px;border-radius:99px;background:rgba(14,138,107,.18);margin-top:9px;overflow:hidden}
+.rprog-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#13a87f,#0b6e55);transition:width .5s ease}
+@media (min-width:900px){
+  #s-beranda>div:nth-child(6),#s-beranda>div:nth-child(7){display:flex;flex-direction:column}
+  #posChart{flex:1;align-content:center}
+  #paySummary{flex:1;display:flex;flex-direction:column}
+  #paySummary .rprog{margin-top:auto}
+}
+@media (max-width:899px){
+  #posChart svg{width:124px;height:124px}
+}
+/* animasi masuk tab: layar memudar, kartu naik berurutan */
+.screen{animation:none}
+.screen.on{animation:scrFade .3s ease both}
+@keyframes scrFade{from{opacity:0}to{opacity:1}}
+.screen.on>*{animation:scrItem .42s cubic-bezier(.22,.61,.36,1) both}
+.screen.on>*:nth-child(2){animation-delay:.04s}
+.screen.on>*:nth-child(3){animation-delay:.08s}
+.screen.on>*:nth-child(4){animation-delay:.12s}
+.screen.on>*:nth-child(5){animation-delay:.16s}
+.screen.on>*:nth-child(6){animation-delay:.20s}
+.screen.on>*:nth-child(7){animation-delay:.24s}
+.screen.on>*:nth-child(8){animation-delay:.28s}
+.screen.on>*:nth-child(9){animation-delay:.32s}
+.screen.on>*:nth-child(n+10){animation-delay:.36s}
+@keyframes scrItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.bnav button.on .ic{animation:icPop .32s ease}
+@keyframes icPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -644,11 +685,11 @@ html[data-theme="dark"] .authhero svg{filter:brightness(.82)}
     <div id="heroWarn"></div>
     <div class="stat2" id="quickStats" style="margin-top:12px"></div>
     <div class="card" style="margin-top:12px">
-      <div style="font-weight:800;margin-bottom:6px">Distribusi Karyawan</div>
+      <div class="ctitle">Distribusi Karyawan</div>
       <div id="posChart" style="display:flex;align-items:center;gap:18px;padding-top:6px;flex-wrap:wrap"></div><div style="font-size:11.5px;color:var(--muted);margin-top:10px">Ketuk warna atau nama jabatan untuk melihat karyawannya.</div>
     </div>
     <div class="card" style="margin-top:12px">
-      <div style="font-weight:800;margin-bottom:2px">Ringkasan Payroll</div>
+      <div class="ctitle">Ringkasan Payroll</div>
       <div id="paySummary"></div>
     </div>
     <div class="stat2">
@@ -1405,7 +1446,7 @@ function renderBeranda(){const cm=currentMonth();
   const max=Math.max(1,...cnts);
   const cols=['#12a37e','#0e8a6b','#2bb892','#0b6e55','#34c98e','#f0b429','#e8833a','#5b8def'];
   {const total=cnts.reduce((a,b)=>a+b,0);const C=2*Math.PI*62;let off=0;$('posChart').innerHTML=total?`<svg width="150" height="150" viewBox="0 0 160 160" style="flex:none" role="img" aria-label="Distribusi karyawan"><circle cx="80" cy="80" r="62" fill="none" style="stroke:var(--green-soft)" stroke-width="30"/><g transform="rotate(-90 80 80)">${positions.map((p,i)=>{if(!cnts[i])return '';const len=cnts[i]/total*C;const s=`<circle cx="80" cy="80" r="62" fill="none" stroke="${cols[i%cols.length]}" stroke-width="30" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" style="cursor:pointer" onclick="showPosEmployees('${escJs(p)}')"><title>${esc(p)}: ${cnts[i]} karyawan</title></circle>`;off+=len;return s}).join('')}</g><text x="80" y="77" text-anchor="middle" style="font-size:26px;font-weight:800;fill:var(--text)">${total}</text><text x="80" y="97" text-anchor="middle" style="font-size:11px;fill:var(--muted)">karyawan</text></svg><div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px">${positions.map((p,i)=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer" onclick="showPosEmployees('${escJs(p)}')"><span style="width:10px;height:10px;border-radius:3px;background:${cols[i%cols.length]};flex:none"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(p)}">${esc(p)}</span><b>${cnts[i]}</b><span style="color:var(--muted);min-width:38px;text-align:right">${Math.round(cnts[i]/total*100)}%</span></div>`).join('')}</div>`:`<div class="empty">Belum ada karyawan.</div>`}
-  $('paySummary').innerHTML=`<div class="rrow"><span>Gaji bulanan</span><b class="num">${rupiah(salary)}</b></div><div class="rrow"><span>Total potongan</span><b class="num">${rupiah(cut)}</b></div><div class="rrow"><span>Gaji diterima</span><b class="num" style="color:var(--green-d)">${rupiah(received)}</b></div><div class="rrow"><span>Transaksi ${formatMonthYear(per)}</span><b>${pays.length}</b></div>`;
+  $('paySummary').innerHTML=`<div class="rrow"><span>Gaji bulanan</span><b class="num">${rupiah(salary)}</b></div><div class="rrow"><span>Total potongan</span><b class="num">${rupiah(cut)}</b></div><div class="rrow"><span>Gaji diterima</span><b class="num" style="color:var(--green-d)">${rupiah(received)}</b></div><div class="rrow"><span>Transaksi ${formatMonthYear(per)}</span><b>${pays.length}</b></div><div class="rprog"><div class="rprog-t"><span>Progress payroll ${formatMonthYear(per)}</span><b>${pays.length} dari ${act.length} karyawan</b></div><div class="rprog-bar"><i style="width:${act.length?Math.round(pays.length/act.length*100):0}%"></i></div></div>`;
   let warn='';
   const paysCM=db.payrolls.filter(p=>p.period===cm);
   const missing=act.length-paysCM.length;
