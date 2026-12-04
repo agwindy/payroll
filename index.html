@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<title>Payroll SPBU 3417603</title>
+<title>Payroll SPBU 34-17603</title>
 <meta name="theme-color" content="#0e8a6b">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -569,6 +569,29 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 .payrow .badge{flex:none;white-space:nowrap;align-self:center;margin-top:0}
 @media (max-width:899px){.payrow{gap:8px;padding:12px}.payrow .avt{width:44px;height:44px;min-width:44px;font-size:19px}.payrow .mt{font-size:11.5px}.payrow .badge{padding:3px 9px}}
 
+
+/* ===== Notifikasi + Unduh/Bagikan 2026-12-04 ===== */
+.notifbtn{position:relative}
+.nbadge{position:absolute;top:-5px;right:-5px;background:#e5484d;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--card)}
+.notifitem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;cursor:pointer}
+.notifitem .nic{font-size:20px;line-height:1.25}
+.notifitem .nt{font-weight:800;font-size:14.5px}
+.notifitem .ns{font-size:12.5px;color:var(--muted);margin-top:2px}
+.notifitem.unread{border-color:var(--green);background:var(--green-soft)}
+.sharefile{display:flex;gap:12px;align-items:center;background:var(--green-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.sharefile .sfic{font-size:26px;line-height:1}
+.sharefile .sfn{font-weight:800;font-size:14px;word-break:break-all}
+.sharefile .sfs{font-size:12px;color:var(--muted);margin-top:2px}
+.sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sharegrid .btn,.actrow .btn{width:100%}
+.actrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#busyOverlay{position:fixed;inset:0;background:rgba(10,20,16,.45);z-index:4000;display:none;align-items:center;justify-content:center}
+#busyOverlay.on{display:flex}
+.busycard{background:var(--card);border-radius:18px;padding:22px 26px;text-align:center;box-shadow:var(--shadow-lg);max-width:280px}
+.busyspin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--green);margin:0 auto 12px;animation:bspin .8s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
+.busytxt{font-weight:800;font-size:14.5px}
+
 </style>
 </head>
 <body>
@@ -651,10 +674,10 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
   <!-- BERANDA -->
   <section class="screen" id="s-beranda">
-    <div class="brandrow"><span class="bl">⛽</span> SPBU 3417603 · Payroll</div>
+    <div class="brandrow"><span class="bl">⛽</span> SPBU 34-17603 · Payroll</div>
     <div class="topbar">
-      <div><div class="ttl">Beranda</div><div class="sub" id="greetSub">SPBU 3417603</div></div>
-      <button class="iconbtn" data-themebtn onclick="toggleTheme()">☀️</button>
+      <div><div class="ttl">Beranda</div><div class="sub" id="greetSub">SPBU 34-17603</div></div>
+      <div style="display:flex;gap:8px"><button class="iconbtn notifbtn" onclick="openNotif()" aria-label="Notifikasi">🔔<span class="nbadge" id="notifBadge" style="display:none">0</span></button><button class="iconbtn" data-themebtn onclick="toggleTheme()">☀️</button></div>
     </div>
     <div class="hero card">
       <div class="heroper" style="display:flex;justify-content:flex-end;margin-bottom:10px">
@@ -691,7 +714,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
   <!-- KARYAWAN -->
   <section class="screen" id="s-karyawan">
-    <div class="brandrow"><span class="bl">⛽</span> SPBU 3417603 · Payroll</div>
+    <div class="brandrow"><span class="bl">⛽</span> SPBU 34-17603 · Payroll</div>
     <div class="topbar">
       <div><div class="ttl">Karyawan</div><div class="sub" id="empCount">0 aktif</div></div>
       <div style="display:flex;gap:8px">
@@ -708,7 +731,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
   <!-- PAYROLL WIZARD -->
   <section class="screen" id="s-payroll">
-    <div class="brandrow"><span class="bl">⛽</span> SPBU 3417603 · Payroll</div>
+    <div class="brandrow"><span class="bl">⛽</span> SPBU 34-17603 · Payroll</div>
     <div class="topbar">
       <div><div class="ttl">Input payroll</div><div class="sub" id="wizPeriod">–</div></div>
       <div style="display:flex;gap:8px">
@@ -722,7 +745,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
   <!-- RIWAYAT -->
   <section class="screen" id="s-riwayat">
-    <div class="brandrow"><span class="bl">⛽</span> SPBU 3417603 · Payroll</div>
+    <div class="brandrow"><span class="bl">⛽</span> SPBU 34-17603 · Payroll</div>
     <div class="topbar">
       <div><div class="ttl">Riwayat payroll</div><div class="sub" id="histCount">0 data</div></div>
       <div style="display:flex;gap:8px">
@@ -738,7 +761,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
   <!-- LAINNYA -->
   <section class="screen" id="s-lainnya">
-    <div class="brandrow"><span class="bl">⛽</span> SPBU 3417603 · Payroll</div>
+    <div class="brandrow"><span class="bl">⛽</span> SPBU 34-17603 · Payroll</div>
     <div class="topbar">
       <div><div class="ttl">Lainnya</div><div class="sub">Menu & pengaturan</div></div>
       <button class="iconbtn" data-themebtn onclick="toggleTheme()">☀️</button>
@@ -785,10 +808,8 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
       <button class="chip" id="slipBWb" onclick="setSlipBW('bw')">⚫ Hitam Putih</button>
     </div>
     <div style="display:grid;gap:10px;margin-top:10px">
-      <button class="btn pri" onclick="downloadSlip()">↓ Unduh PDF</button>
-      <button class="btn sec" onclick="shareSlip()">📤 Bagikan</button>
-      <button class="btn sec" onclick="printSlip()">🖨 Cetak</button>
-      <button class="btn sec" onclick="exportSlipZip()">📦 Export ZIP periode ini</button>
+      <div class="actrow"><button class="btn pri" onclick="downloadSlip()">↓ Unduh PDF</button><button class="btn sec" onclick="shareSlip()">📤 Bagikan</button></div>
+      <div class="actrow"><button class="btn sec" onclick="printSlip()">🖨 Cetak</button><button class="btn sec" onclick="exportSlipZip()">📦 Export ZIP</button></div>
     </div>
   </section>
 
@@ -820,8 +841,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
       <button class="chip" id="repBWb" onclick="setRepBW('bw')">⚫ Hitam Putih</button>
     </div>
     <div style="display:grid;gap:10px;margin-top:12px">
-      <button class="btn pri" onclick="downloadReportPdf()">↓ Unduh PDF</button>
-      <button class="btn sec" onclick="shareReportPdf()">📤 Bagikan</button>
+      <div class="actrow"><button class="btn pri" onclick="downloadReportPdf()">↓ Unduh PDF</button><button class="btn sec" onclick="shareReportPdf()">📤 Bagikan</button></div>
       <button class="btn sec" onclick="printReport()">🖨 Cetak</button>
     </div>
   </section>
@@ -920,6 +940,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 <button class="fab" id="fabRa" style="display:none" onclick="openRaSheet()">＋ Tambah</button>
 
 <!-- BOTTOM NAV -->
+<div id="busyOverlay"><div class="busycard"><div class="busyspin"></div><div class="busytxt" id="busyTxt">Menyiapkan file…</div></div></div>
 <nav class="bnav" id="bnav" style="display:none">
   <button data-tab="beranda" class="on" onclick="go('beranda')"><span class="ic">▦</span>Beranda</button>
   <button data-tab="karyawan" onclick="go('karyawan')"><span class="ic">👥</span>Karyawan</button>
@@ -1035,7 +1056,7 @@ function go(name){
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===mainTab));
   $('fabExp').style.display=name==='pengeluaran'?'flex':'none';
   $('fabRa').style.display=name==='reward'?'flex':'none';
-  renderScreen(name);
+  renderScreen(name);setTimeout(updateNotifBadge,0);
 }
 function renderScreen(n){
   if(n==='beranda')renderBeranda();
@@ -1147,6 +1168,47 @@ async function boot(){
   finally{showLoading(false)}
 }
 (async()=>{try{applyTheme();const sb=getSupabaseClient();sb.auth.onAuthStateChange((ev,session)=>{currentUser=session?.user||null;if(ev==='PASSWORD_RECOVERY'){recoveryMode=true;showApp(false);setAuthMode('resetpass')}else if((ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&!appReady&&!recoveryMode)bootOnce()});await bootOnce()}catch(e){showLoading(false);const s=$('authSetup');if(s){s.textContent=e.message;s.classList.add('on')}$('authScreen').style.display='flex'}})();
+
+
+/* ===== NOTIFIKASI + UNDUH/BAGIKAN 2026-12-04 ===== */
+function showBusy(msg){const o=$('busyOverlay');if(!o)return;$('busyTxt').textContent=msg||'Menyiapkan file…';o.classList.add('on')}
+function hideBusy(){const o=$('busyOverlay');if(o)o.classList.remove('on')}
+function fileSizeTxt(n){if(n==null)return'';if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1).replace('.',',')+' KB';return (n/1048576).toFixed(1).replace('.',',')+' MB'}
+function prevPeriodStr(p){let y=+p.slice(0,4),m=+p.slice(5)-1;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')}
+function buildNotifs(){const out=[];try{
+  const cm=currentMonth();
+  if((typeof saveConflict!=='undefined'&&saveConflict)||(typeof saveDirty!=='undefined'&&saveDirty))out.push({id:'pending',icon:'⚠',title:'Data belum tersimpan',sub:'Ada perubahan yang belum terkirim ke server. Ketuk untuk mencoba lagi.',act:'retrySaveNow()'});
+  const act=db.employees.filter(e=>e.status==='Aktif'||e.status==='Training');
+  const pays=db.payrolls.filter(p=>p.period===cm);
+  const belum=act.filter(e=>!pays.some(p=>p.employeeId===e.id));
+  if(act.length&&belum.length)out.push({id:'belum-'+cm+'-'+belum.length,icon:'🧾',title:belum.length+' karyawan belum diproses',sub:'Payroll '+formatMonthYear(cm)+' — ketuk untuk memproses.',act:"go('payroll')"});
+  if(act.length&&!belum.length)out.push({id:'selesai-'+cm,icon:'✅',title:'Payroll '+formatMonthYear(cm)+' selesai',sub:'Semua '+act.length+' karyawan sudah diproses.',act:"go('laporan')"});
+  const pm=prevPeriodStr(cm);
+  if(db.payrolls.some(p=>p.period===pm)&&!(db.settings&&db.settings.lockEnabled&&db.settings.lockPin))out.push({id:'kunci-'+pm,icon:'🔒',title:'Periode '+formatMonthYear(pm)+' belum dikunci',sub:'Aktifkan kunci periode + PIN agar data bulan lalu tidak berubah.',act:"go('pengaturan')"});
+  const tr=db.employees.filter(e=>e.status==='Training');
+  if(tr.length)out.push({id:'training-'+tr.length,icon:'🎓',title:tr.length+' karyawan berstatus Training',sub:'Gaji memakai gaji training. Periksa masa training-nya.',act:"go('karyawan')"});
+}catch(e){}return out}
+function notifReadSet(){try{return new Set(JSON.parse(localStorage.getItem('notifRead')||'[]'))}catch(e){return new Set()}}
+function updateNotifBadge(){try{const list=buildNotifs();const read=notifReadSet();const n=list.filter(x=>!read.has(x.id)).length;const b=$('notifBadge');if(b){b.style.display=n?'flex':'none';b.textContent=n>9?'9+':n}
+  const cm=currentMonth();const done=list.some(x=>x.id==='selesai-'+cm);const flag='notifDone-'+cm;
+  if(done&&!localStorage.getItem(flag)){localStorage.setItem(flag,'1');notifyDevice('Payroll '+formatMonthYear(cm)+' selesai','Semua karyawan sudah diproses.')}
+}catch(e){}}
+function openNotif(){const list=buildNotifs();const read=notifReadSet();
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  const permBtn=perm==='granted'?'<div class="notice2 ok" style="margin-top:12px">🔔 Notifikasi perangkat aktif — Anda diberi tahu bila payroll selesai.</div>':(perm==='unsupported'?'':'<button class="btn sec" style="width:100%;margin-top:12px" onclick="askNotifPerm()">🔔 Aktifkan notifikasi perangkat</button>');
+  openSheet('<h3>Notifikasi</h3>'+(list.length?list.map(x=>`<button class="notifitem${read.has(x.id)?'':' unread'}" onclick="closeSheet();${x.act}"><span class="nic">${x.icon}</span><span><span class="nt">${esc(x.title)}</span><div class="ns">${esc(x.sub)}</div></span></button>`).join(''):'<div class="empty">Tidak ada notifikasi. Semua beres 🎉</div>')+permBtn);
+  try{localStorage.setItem('notifRead',JSON.stringify(list.map(x=>x.id)))}catch(e){}
+  setTimeout(updateNotifBadge,60)}
+async function askNotifPerm(){try{if(!('Notification' in window))return toast('Perangkat tidak mendukung notifikasi.','warn');const p=await Notification.requestPermission();if(p==='granted'){toast('Notifikasi perangkat aktif.','ok');notifyDevice('Notifikasi aktif','Payroll SPBU 34-17603 akan memberi tahu bila payroll selesai.')}else toast('Izin notifikasi tidak diberikan.','warn');openNotif()}catch(e){toast('Gagal meminta izin notifikasi.','err')}}
+async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
+function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
+function slipShareText(p){const L=['*SLIP GAJI — SPBU 34-17603*','Nama: '+p.name+' ('+(p.position||'-')+')','Periode: '+formatMonthYear(p.period),'Gaji pokok: '+rupiah(p.baseSalary||p.salary)];
+  if(p.isTraining)L.push('Gaji training: '+rupiah(p.salary));
+  L.push('Total potongan: '+rupiah(p.totalCut),'*Gaji diterima: '+rupiah(p.received)+'*');
+  if(p.receivedFlag)L.push('✓ Gaji sudah diterima');
+  L.push('Terima kasih.');return L.join('\n')}
+function sheetWaText(){const d=_pendingShare;if(!d||!d.text)return;window.open('https://wa.me/?text='+encodeURIComponent(d.text),'_blank')}
+async function sheetCopyText(){const d=_pendingShare;if(!d||!d.text)return;try{await navigator.clipboard.writeText(d.text);toast('Teks tersalin.','ok')}catch(e){toast('Gagal menyalin teks.','err')}}
 
 /* ================= SHEET ================= */
 function openSheet(html){$('sheetBox').innerHTML='<button class="sheet-x" onclick="closeSheet()">✕</button><div class="grab"></div>'+html;$('shwrap').classList.add('on')}
@@ -1371,7 +1433,7 @@ function applyCropSave(){const img=$('cropImg');const{natW,natH,baseW,baseH,rati
   catch(e){toast('Gagal memproses foto.','err')}}
 
 /* ================= BACKUP ================= */
-function backupData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-payroll-spbu.json';a.click();URL.revokeObjectURL(a.href);toast('File backup berhasil diunduh.')}
+function backupData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Backup-Payroll-SPBU-34-17603-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('File backup berhasil diunduh.')}
 function handleRestore(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const inc=JSON.parse(r.result);if(!Array.isArray(inc.employees)||!Array.isArray(inc.payrolls))throw new Error('Format tidak valid');
     if(lockActive()){toast('🔒 Nonaktifkan kunci dulu.','warn');return}
@@ -1420,7 +1482,7 @@ document.addEventListener('click',e=>{const dd=$('dashPerDd');if(dd&&!dd.contain
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDashPer()});
 window.addEventListener('scroll',e=>{if(e.target!==$('dashPerMenu'))closeDashPer()},true);
 window.addEventListener('resize',closeDashPer);
-function renderBeranda(){const cm=currentMonth();
+function renderBeranda(){setTimeout(updateNotifBadge,0);const cm=currentMonth();
   const gs=$('greetSub');if(gs)gs.textContent=greetNow()+' · '+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   if(dashPer&&dashPer!==cm&&!periods().includes(dashPer))dashPer='';
   const per=dashPer||cm;
@@ -1895,7 +1957,7 @@ function renderSlipScreen(){const list=db.payrolls.slice().sort((a,b)=>b.period.
   $('slipBox').innerHTML=`<div class="rcpt">
     ${slipWatermarkHTML()}
     <div style="position:relative;display:flex;align-items:center;gap:12px;border-bottom:2.5px solid var(--green);padding-bottom:12px;margin-bottom:14px">
-      <div style="flex:1;min-width:0"><div style="font-size:21px;font-weight:800;color:var(--green);letter-spacing:-.3px">SPBU 3417603</div>
+      <div style="flex:1;min-width:0"><div style="font-size:21px;font-weight:800;color:var(--green);letter-spacing:-.3px">SPBU 34-17603</div>
       <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:3px;margin-top:2px">SLIP GAJI KARYAWAN</div></div>
       <div style="flex-shrink:0">${spbuIlluImgHTML(185,slipBW?1:0)}</div>
     </div>
@@ -1941,7 +2003,7 @@ function slipHTMLforPdf(p){const pic=globalPIC()||p.pic||'Ricky Wahyudi';
   return `<div style="width:620px;margin:0 auto;padding:10px 0"><div id="slbw" style="background:#fff;color:#172033;font-family:Inter,sans-serif;padding:30px 30px;position:relative;overflow:hidden">${slipBW?'<style>#slbw,#slbw *{color:#000 !important;background:#fff !important;border-color:#888 !important}</style>':''}
   <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.07"><div style="position:absolute;top:-60%;left:-60%;width:220%;height:220%;transform:rotate(-30deg);display:flex;flex-direction:column;justify-content:space-around">${wm}</div></div>
   <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px;margin-bottom:14px;position:relative">
-    <div style="flex:1;min-width:0"><div style="font-size:21px;font-weight:800;color:#0e8a6b">SPBU 3417603</div>
+    <div style="flex:1;min-width:0"><div style="font-size:21px;font-weight:800;color:#0e8a6b">SPBU 34-17603</div>
     <div style="font-size:11px;font-weight:700;color:#7c8a94;letter-spacing:3px;margin-top:2px">SLIP GAJI KARYAWAN</div></div>
     ${spbuIlluImgHTML(185,slipBW?1:0)}
   </div>
@@ -1993,7 +2055,7 @@ function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
   const t={salary:sum(rows.map(p=>p.salary)),cut:sum(rows.map(p=>p.totalCut)),received:sum(rows.map(p=>p.received)),kasbon:sum(rows.map(p=>p.kasbon))};
   const pic=globalPIC()||'Ricky Wahyudi';
   return `<div id="rpBW" style="width:1000px;margin:0 auto;background:#fff;color:#111;font-family:Inter,sans-serif;padding:30px">${repBW?'<style>#rpBW,#rpBW *{color:#000 !important;background:#fff !important;border-color:#888 !important;box-shadow:none !important}#rpBW th{background:#e5e5e5 !important}</style>':''}
-  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 3417603</div><div style="color:#444;font-weight:600">Laporan Gaji Karyawan</div></div>${spbuIlluImgHTML(150,repBW?1:0)}</div>
+  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 34-17603</div><div style="color:#444;font-weight:600">Laporan Gaji Karyawan</div></div>${spbuIlluImgHTML(150,repBW?1:0)}</div>
   <div style="text-align:center;margin:16px 0 18px"><span style="background:#ddf3ec;color:#0b6e55;font-weight:800;font-size:13px;padding:7px 26px;border-radius:999px">Periode: ${repFilter?periodLabel(repFilter):'Semua Periode'}</span></div>
   <div style="border:1px solid #dbe2ea;border-radius:12px;overflow:hidden">
   <table style="width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed">
@@ -2335,13 +2397,15 @@ function openCatatan(){go('catatan')}
 /* ================= SHARE / DOWNLOAD ================= */
 function isAppleMobile(){return /iP(hone|ad|od)/.test(navigator.platform||'')||((navigator.maxTouchPoints||0)>2&&/Mac/.test(navigator.platform||''))}
 function openShareSheetBlob(blob,name,title,text){
-  openSheet(`<h3>Bagikan / Unduh</h3>
-    <div class="notice2 info" style="word-break:break-all">${esc(name)}</div>
-    <div style="display:flex;gap:10px">
-      <button class="btn pri" style="flex:1;min-width:0" onclick="sheetShareNow('${esc(name)}')">📤 Bagikan</button>
-      <button class="btn sec" style="flex:1;min-width:0" onclick="sheetDownloadNow()">↓ Unduh</button>
+  _pendingShare={blob:blob,name:name,title:title,text:text};
+  const waBtn=text?'<button class="btn sec" onclick="sheetWaText()">💬 WhatsApp (teks)</button><button class="btn sec" onclick="sheetCopyText()">📋 Salin teks</button>':'';
+  openSheet(`<h3>Unduh &amp; Bagikan</h3>
+    <div class="sharefile"><div class="sfic">📄</div><div style="min-width:0"><div class="sfn">${esc(name)}</div><div class="sfs">PDF · ${fileSizeTxt(blob?blob.size:0)}</div></div></div>
+    <div class="sharegrid">
+      <button class="btn pri" onclick="sheetShareNow()">📤 Bagikan PDF</button>
+      <button class="btn sec" onclick="sheetDownloadNow()">↓ Unduh PDF</button>
+      ${waBtn}
     </div>`);
-  _pendingShare={blob,name,title,text};
 }
 let _pendingShare=null;
 async function sheetShareNow(){const d=_pendingShare;if(!d)return;
@@ -2350,32 +2414,24 @@ async function sheetShareNow(){const d=_pendingShare;if(!d)return;
     else{toast('Bagikan tidak tersedia di browser ini.','warn');return}
     closeSheet();toast('PDF berhasil dibagikan.','ok')}catch(e){if(e&&e.name==='AbortError')return;toast('Bagikan dibatalkan/ditolak browser.','warn')}}
 function sheetDownloadNow(){const d=_pendingShare;if(!d)return;fallbackAnchorDownload(d.blob,d.name);closeSheet()}
-async function shareBlobPDF(buildFn,title,text){try{const r=await buildFn();if(!r)return;
-  const blob=r.doc.output('blob');
-  if(isAppleMobile()){openShareSheetBlob(blob,r.name,title,text);return}
-  const f=new File([blob],r.name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title,text});toast('PDF berhasil dibagikan.');return}catch(e){if(e&&e.name==='AbortError')return}}
-  saveBlobFile(blob,r.name)}catch(e){if(e&&e.name==='AbortError')return;toast('Gagal: '+(e?.message||e),'err')}}
+async function shareBlobPDF(buildFn,title,text){showBusy('Menyiapkan PDF…');try{const r=await buildFn();if(!r)return;
+  openShareSheetBlob(r.doc.output('blob'),r.name,title,text)}catch(e){if(e&&e.name==='AbortError')return;toast('Gagal: '+(e?.message||e),'err')}finally{hideBusy()}}
 
-async function buildSlipPdf(p){return htmlToPdfA4(slipHTMLforPdf(p),'Slip Gaji ('+p.name+') '+formatMonthYear(p.period)+'.pdf',true,600)}
+async function buildSlipPdf(p){return htmlToPdfA4(slipHTMLforPdf(p),'Slip-Gaji-'+String(p.name).replace(/\s+/g,'-')+'-'+p.period+'.pdf',true,600)}
 async function downloadSlip(){const p=db.payrolls.find(x=>x.id===slipSelId);if(!p)return toast('Pilih slip dulu.','warn');
-  try{const r=await buildSlipPdf(p);if(!r)throw new Error('PDF slip gagal dibuat');r.doc.save(r.name);toast('Slip gaji berhasil diunduh.','ok')}catch(e){console.error('downloadSlip:',e);toast('Gagal mengunduh slip: '+(e?.message||e),'err')}}
+  showBusy('Menyiapkan slip PDF…');try{const r=await buildSlipPdf(p);if(!r)throw new Error('PDF slip gagal dibuat');r.doc.save(r.name);toast('Slip gaji berhasil diunduh.','ok')}catch(e){console.error('downloadSlip:',e);toast('Gagal mengunduh slip: '+(e?.message||e),'err')}finally{hideBusy()}}
 async function shareSlip(){const p=db.payrolls.find(x=>x.id===slipSelId);if(!p)return toast('Pilih slip dulu.','warn');
-  try{const r=await buildSlipPdf(p);if(!r)throw new Error('PDF slip gagal dibuat');
-    const blob=r.doc.output('blob');const f=new File([blob],r.name,{type:'application/pdf'});
-    if(navigator.share){
-      try{await navigator.share({files:[f],title:'Slip Gaji - '+p.name,text:'Slip gaji '+p.name+' '+formatMonthYear(p.period)});toast('Slip gaji berhasil dibagikan.','ok');return}
-      catch(e){if(e&&e.name==='AbortError')return;
-        openShareSheetBlob(blob,r.name,'Slip Gaji - '+p.name,'Slip gaji '+p.name+' '+formatMonthYear(p.period));return}}
-    saveBlobFile(blob,r.name);toast('Bagikan tidak tersedia di browser ini — slip diunduh sebagai gantinya.','warn')}
-  catch(e){console.error('shareSlip:',e);toast('Gagal membagikan slip: '+(e?.message||e),'err')}}
+  showBusy('Menyiapkan slip PDF…');try{const r=await buildSlipPdf(p);if(!r)throw new Error('PDF slip gagal dibuat');
+    openShareSheetBlob(r.doc.output('blob'),r.name,'Slip Gaji - '+p.name,slipShareText(p))}
+  catch(e){console.error('shareSlip:',e);toast('Gagal membagikan slip: '+(e?.message||e),'err')}finally{hideBusy()}}
+
 function loadJsOnce(src){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
 async function ensureJsZip(){if(window.JSZip)return;const srcs=['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://unpkg.com/jszip@3.10.1/dist/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];let last=null;for(const s of srcs){try{await loadJsOnce(s);return}catch(e){last=e}}throw last||new Error('JSZip gagal dimuat')}
 async function exportSlipZip(){const p=db.payrolls.find(x=>x.id===slipSelId);if(!p)return toast('Pilih slip dulu.','warn');
   const list=db.payrolls.filter(x=>x.period===p.period);if(!list.length)return;
   try{showLoading(true);await ensureJsZip();const zip=new JSZip();
-    for(const q of list){const r=await buildSlipPdf(q);zip.file('Slip Gaji ('+q.name+') '+formatMonthYear(q.period)+'.pdf',r.doc.output('arraybuffer'))}
-    const zb=await zip.generateAsync({type:'blob'});saveBlobFile(zb,'Slip Gaji '+formatMonthYear(p.period)+'.zip');toast('File ZIP berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}finally{showLoading(false)}}
+    for(const q of list){const r=await buildSlipPdf(q);zip.file('Slip-Gaji-'+String(q.name).replace(/\s+/g,'-')+'-'+q.period+'.pdf',r.doc.output('arraybuffer'))}
+    const zb=await zip.generateAsync({type:'blob'});saveBlobFile(zb,'Slip-Gaji-'+p.period+'.zip');toast('File ZIP berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}finally{showLoading(false)}}
 async function ensureJsPdf(){if(window.jspdf&&window.jspdf.jsPDF)return;
   await loadJsOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
   try{await loadJsOnce('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js')}catch(_){}
@@ -2392,7 +2448,7 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
   const G=bw?[70,70,70]:[14,138,107],NAVY=bw?[80,80,80]:[22,58,110];
   // ---- header ----
   doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(15,45,60);
-  doc.text('SPBU 3417603',MG,46);
+  doc.text('SPBU 34-17603',MG,46);
   doc.setFont('helvetica','normal');doc.setFontSize(12);doc.setTextColor(110);
   doc.text('Laporan Gaji Karyawan · '+(repFilter?periodLabel(repFilter):'Semua Periode'),MG,64);
   try{const illu=await loadSpbuIllu();if(illu)doc.addImage((bw&&_spbuIlluPngBW)?_spbuIlluPngBW:illu,'PNG',PW-MG-156,6,154,72)}catch(_){}
@@ -2433,14 +2489,14 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(20);doc.text(pic,PW-MG,y+12,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110);doc.text('Penanggung Jawab',PW-MG,y+24,{align:'right'});
   const pc=doc.internal.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150);doc.text('Halaman '+i+' dari '+pc,PW/2,PH-22,{align:'center'})}
-  const fname='Laporan Gaji SPBU 3417603 ('+(repFilter?periodLabel(repFilter):'Semua Periode')+')'+(bw?' (BW)':'')+'.pdf';
+  const fname='Laporan-Gaji-SPBU-34-17603-'+(repFilter?periodLabel(repFilter).replace(/\s+/g,'-'):'Semua-Periode')+(bw?'-BW':'')+'.pdf';
   return {doc:{save:n=>doc.save(n),output:t2=>t2==='arraybuffer'?doc.output('arraybuffer'):doc.output('blob')},blob:doc.output('blob'),name:fname}}
 async function buildReportPdf(){const h=reportHTMLforPdf();if(!h)return null;
   try{await ensureJsPdf();const r=await buildReportPdfText();if(r)return r}catch(e){console.warn('PDF teks gagal, pakai gambar:',e)}
   const scale=($('repScaleSel')?.value)||'fit';
   const fitOnePage=scale==='fit1'||(scale==='fit'&&reportRows().length<=25);
   const width=scale==='fit'||scale==='fit1'?1000:Math.max(420,Math.round(1000*((parseInt(scale)||100)/100)));
-  return htmlToPdfA4(h,'Laporan Gaji SPBU 3417603 ('+(repFilter?periodLabel(repFilter):'Semua Periode')+')'+(repBW?' (BW)':'')+'.pdf',fitOnePage,width)}
+  return htmlToPdfA4(h,'Laporan-Gaji-SPBU-34-17603-'+(repFilter?periodLabel(repFilter).replace(/\s+/g,'-'):'Semua-Periode')+(repBW?'-BW':'')+'.pdf',fitOnePage,width)}
 function setRepBW(m){repBW=m==='bw';$('repBWc').classList.toggle('on',!repBW);$('repBWb').classList.toggle('on',repBW)}
 function setSlipBW(m){slipBW=m==='bw';$('slipBWc').classList.toggle('on',!slipBW);$('slipBWb').classList.toggle('on',slipBW)}
 function printReport(){const h=reportHTMLforPdf();if(!h)return toast('Tidak ada data.','warn');
@@ -2468,7 +2524,7 @@ function raHTML(){const rows=db.rewardAudits.filter(r=>!raFilter||String(r.date)
   if(!rows.length)return null;
   const total=rows.reduce((s,r)=>s+(+r.amount||0),0);const pic=globalPIC()||'Ricky Wahyudi';
   return `<div style="width:800px;margin:0 auto;background:#fff;color:#111;font-family:Inter,sans-serif;padding:28px">
-  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 3417603</div><div style="color:#444;font-weight:600">Laporan Reward Audit</div></div>${spbuIlluImgHTML(150,raBW?1:0)}</div>
+  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 34-17603</div><div style="color:#444;font-weight:600">Laporan Reward Audit</div></div>${spbuIlluImgHTML(150,raBW?1:0)}</div>
   <div style="text-align:center;margin:14px 0"><span style="background:#ddf3ec;color:#0b6e55;font-weight:800;font-size:13px;padding:7px 22px;border-radius:999px">Periode: ${raFilter?periodLabel(raFilter):'Semua Periode'}</span></div>
   <table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#16345c;color:#fff"><th style="padding:8px;text-align:center">No</th><th style="padding:8px;text-align:left">Nama</th><th style="padding:8px;text-align:left">Jabatan</th><th style="padding:8px;text-align:left">Keterangan</th><th style="padding:8px;text-align:right">Nilai</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td style="padding:7px;border:1px solid #d9e1ea;text-align:center">${i+1}</td><td style="padding:7px;border:1px solid #d9e1ea">${esc(r.employeeName)}</td><td style="padding:7px;border:1px solid #d9e1ea">${esc(r.employeePosition)}</td><td style="padding:7px;border:1px solid #d9e1ea">${esc(r.description||'-')}</td><td style="padding:7px;border:1px solid #d9e1ea;text-align:right">${rupiah(r.amount)}</td></tr>`).join('')}
@@ -2478,14 +2534,14 @@ function raHTML(){const rows=db.rewardAudits.filter(r=>!raFilter||String(r.date)
 async function buildRaPdf(){await loadSpbuIllu();const rows=db.rewardAudits.filter(r=>!raFilter||String(r.date).slice(0,7)===resolvePeriod(raFilter)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   if(!rows.length)return null;
   const tot=rows.reduce((s,r)=>s+(+r.amount||0),0);
-  return buildTablePdf({title:'SPBU 3417603',subtitle:'Laporan Reward Audit · '+(raFilter?periodLabel(raFilter):'Semua Periode'),
+  return buildTablePdf({title:'SPBU 34-17603',subtitle:'Laporan Reward Audit · '+(raFilter?periodLabel(raFilter):'Semua Periode'),
     cols:[{l:'No',w:.06,align:'center'},{l:'Nama',w:.24,align:'left'},{l:'Jabatan',w:.16,align:'left'},{l:'Keterangan',w:.34,align:'left'},{l:'Nilai',w:.20,align:'right'}],
     rows:rows.map((r,i)=>[String(i+1),r.employeeName,r.employeePosition,r.description||'-',rupiah(r.amount)]),
     foot:['TOTAL REWARD AUDIT',rupiah(tot)],pic:globalPIC()||'Ricky Wahyudi',bw:raBW,
-    fileName:'Laporan Reward Audit SPBU 3417603 ('+(raFilter?periodLabel(raFilter):'Semua Periode')+').pdf'})}
-async function downloadRaPdf(){try{const r=await buildRaPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan reward audit berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}}
-async function downloadReportPdf(){try{const r=await buildReportPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan gaji berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}}
-async function shareReportPdf(){await shareBlobPDF(buildReportPdf,'Laporan Gaji SPBU 3417603','Laporan gaji karyawan')}
+    fileName:'Laporan-Reward-Audit-SPBU-34-17603-'+(raFilter?periodLabel(raFilter).replace(/\s+/g,'-'):'Semua-Periode')+'.pdf'})}
+async function downloadRaPdf(){showBusy('Menyiapkan PDF…');try{const r=await buildRaPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan reward audit berhasil diunduh.')}catch(e){toast('Gagal: '+(e?.message||e),'err')}finally{hideBusy()}}
+async function downloadReportPdf(){showBusy('Menyiapkan laporan PDF…');try{const r=await buildReportPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan gaji berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}finally{hideBusy()}}
+async function shareReportPdf(){await shareBlobPDF(buildReportPdf,'Laporan Gaji SPBU 34-17603','Laporan gaji karyawan '+formatMonthYear(repFilter||currentMonth()))}
 
 /* ================= TABLE PDF NATIVE (tanpa html2canvas) ================= */
 function imagesToPdfA4(dataUrls, pageW, pageH, fileName){
@@ -2623,7 +2679,7 @@ function catatanRowsFiltered(){let rows=allNotes().map(r=>Object.assign({},r,{sk
 function catatanHTML(){const rows=catatanRowsFiltered().slice(0,120);
   const _lbl=rnFilter==='__cur__'?formatMonthYear(currentMonth()):(rnFilter?formatMonthYear(rnFilter):'Semua Periode');
   return `<div style="width:800px;margin:0 auto;background:#fff;color:#111;font-family:Inter,sans-serif;padding:28px">
-  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 3417603</div><div style="color:#444;font-weight:600">Laporan Catatan Karyawan</div></div>${spbuIlluImgHTML(150,rnBW?1:0)}</div><div style="margin-top:8px"><span style="background:#ddf3ec;color:#0b6e55;font-weight:800;font-size:12px;padding:6px 20px;border-radius:999px">${_lbl}</span></div></div>
+  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 34-17603</div><div style="color:#444;font-weight:600">Laporan Catatan Karyawan</div></div>${spbuIlluImgHTML(150,rnBW?1:0)}</div><div style="margin-top:8px"><span style="background:#ddf3ec;color:#0b6e55;font-weight:800;font-size:12px;padding:6px 20px;border-radius:999px">${_lbl}</span></div></div>
   <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:16px"><thead><tr style="background:#16345c;color:#fff">
   <th style="padding:8px;text-align:left">Tanggal</th><th style="padding:8px;text-align:left">Nama</th><th style="padding:8px;text-align:left">Jenis</th><th style="padding:8px;text-align:left">Keterangan</th><th style="padding:8px;text-align:right">Nominal</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td style="padding:6px;border:1px solid #d9e1ea">${r.date}</td><td style="padding:6px;border:1px solid #d9e1ea">${esc(r.name)}</td><td style="padding:6px;border:1px solid #d9e1ea">${r.type}</td><td style="padding:6px;border:1px solid #d9e1ea">${esc(r.desc)}</td><td style="padding:6px;border:1px solid #d9e1ea;text-align:right">${r.amt?rupiah(r.amt):'-'}</td></tr>`).join('')}
@@ -2633,20 +2689,20 @@ async function buildCatatanPdf(){await loadSpbuIllu();
   const rows=catatanRowsFiltered();
   if(!rows.length)return null;
   const sumT=t=>rows.filter(r=>r.type.startsWith(t==='K'?'Kasbon':'Mines')).reduce((s,r)=>s+(r.amt||0),0);
-  return buildTablePdf({title:'SPBU 3417603',subtitle:'Laporan Catatan Karyawan · '+catatanLabel(),
+  return buildTablePdf({title:'SPBU 34-17603',subtitle:'Laporan Catatan Karyawan · '+catatanLabel(),
     cols:[{l:'Tanggal',w:.14,align:'left'},{l:'Hari',w:.11,align:'left'},{l:'Nama',w:.20,align:'left'},{l:'Jenis',w:.15,align:'left'},{l:'Keterangan',w:.26,align:'left'},{l:'Nominal',w:.14,align:'right'}],
     rows:rows.slice(0,400).map(r=>[r.date,hariTxt(r.date),r.name,r.type.replace('Absensi: ','Abs. '),r.desc,r.amt?rupiah(r.amt):'-']),
     foot:['Total Kasbon / Mines',rupiah(sumT('K'))+' / '+rupiah(sumT('M'))],bw:rnBW,
     fileName:'Laporan Catatan SPBU 3417603 ('+catatanLabel()+').pdf'})}
-async function downloadCatatanPdf(){try{const r=await buildCatatanPdf();if(!r)return toast('Tidak ada catatan untuk filter ini.','warn');r.doc.save(r.name);toast('PDF diunduh.','ok')}catch(e){toast('Gagal: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):(e?.message||e)),'err')}}
-async function shareCatatanPdf(){if(!catatanRowsFiltered().length)return toast('Tidak ada catatan.','warn');await shareBlobPDF(buildCatatanPdf,'Laporan Catatan SPBU 3417603','Laporan catatan karyawan '+catatanLabel())}
+async function downloadCatatanPdf(){showBusy('Menyiapkan PDF…');try{const r=await buildCatatanPdf();if(!r)return toast('Tidak ada catatan untuk filter ini.','warn');r.doc.save(r.name);toast('PDF diunduh.','ok')}catch(e){toast('Gagal: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):(e?.message||e)),'err')}finally{hideBusy()}}
+async function shareCatatanPdf(){if(!catatanRowsFiltered().length)return toast('Tidak ada catatan.','warn');await shareBlobPDF(buildCatatanPdf,'Laporan Catatan SPBU 34-17603','Laporan catatan karyawan '+catatanLabel())}
 function printCatatan(){if(!catatanRowsFiltered().length)return toast('Tidak ada catatan.','warn');
   const h=catatanHTML();const w=window.open('','_blank');
   w.document.write('<html><head><title>Laporan Catatan</title><style>@media print{@page{size:A4 portrait;margin:10mm}body{padding:0}}body{margin:0;padding:20px;font-family:Inter,sans-serif}</style></head><body>'+h+'</body></html>');
   w.document.close();w.print()}
 function expensesHTML(){const rows=expRowsView();const _fl=expSearchLabel();
   return `<div style="width:800px;margin:0 auto;background:#fff;color:#111;font-family:Inter,sans-serif;padding:28px">
-  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 3417603</div><div style="color:#444;font-weight:600">Laporan Pengeluaran (${expMode})${_fl?' · Filter: "'+esc(_fl)+'"':''}</div></div>${spbuIlluImgHTML(150,expBW?1:0)}</div>
+  <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #0e8a6b;padding-bottom:12px"><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:800;color:#0e8a6b">SPBU 34-17603</div><div style="color:#444;font-weight:600">Laporan Pengeluaran (${expMode})${_fl?' · Filter: "'+esc(_fl)+'"':''}</div></div>${spbuIlluImgHTML(150,expBW?1:0)}</div>
   <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:16px"><thead><tr style="background:#16345c;color:#fff">
   <th style="padding:8px;text-align:left">Tanggal</th><th style="padding:8px;text-align:left">Keterangan</th><th style="padding:8px;text-align:right">Nominal</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td style="padding:6px;border:1px solid #d9e1ea">${r.date}</td><td style="padding:6px;border:1px solid #d9e1ea">${esc(r.description||'-')}</td><td style="padding:6px;border:1px solid #d9e1ea;text-align:right">${rupiah(r.amount)}</td></tr>`).join('')}
@@ -2656,13 +2712,13 @@ async function buildExpensesPdf(){await loadSpbuIllu();const rows=expRowsView();
   const mode=expMode==='harian'?'Harian':expMode==='bulanan'?'Bulanan':'Tahunan';
   const _fl=expSearchLabel();
   const tot=rows.reduce((s,r)=>s+(+r.amount||0),0);
-  return buildTablePdf({title:'SPBU 3417603',subtitle:'Laporan Pengeluaran ('+mode+')'+(_fl?' · Filter: "'+_fl+'"':''),
+  return buildTablePdf({title:'SPBU 34-17603',subtitle:'Laporan Pengeluaran ('+mode+')'+(_fl?' · Filter: "'+_fl+'"':''),
     cols:[{l:'Tanggal',w:.18,align:'left'},{l:'Keterangan',w:.56,align:'left'},{l:'Nominal',w:.26,align:'right'}],
     rows:rows.map(r=>[r.date,r.description||'-',rupiah(r.amount)]),
     foot:['TOTAL PENGELUARAN',rupiah(tot)],pic:globalPIC()||'Ricky Wahyudi',bw:expBW,
     fileName:'Laporan Pengeluaran SPBU 3417603 ('+mode+')'+(_fl?' [Filter '+_fl+']':'')+'.pdf'})}
 async function shareExpensesPdf(){await shareBlobPDF(buildExpensesPdf,'Laporan Pengeluaran - SPBU 3417603','Laporan pengeluaran SPBU 3417603')}
-async function downloadExpensesPdf(){try{const r=await buildExpensesPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan pengeluaran berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}}
+async function downloadExpensesPdf(){showBusy('Menyiapkan PDF…');try{const r=await buildExpensesPdf();if(!r)return toast('Tidak ada data.','warn');r.doc.save(r.name);toast('Laporan pengeluaran berhasil diunduh.')}catch(e){toast('Gagal export: '+(e?.message||e),'err')}finally{hideBusy()}}
 
 /* ================= WIZARD FIXES ================= */
 function wizAbs(t,d){wiz.abs[t]=Math.max(0,(wiz.abs[t]||0)+d);const m={izin:'wIzin',sakit:'wSakit',tk:'wTk'};if($(m[t]))$(m[t]).textContent=wiz.abs[t];wizCalcBox()}
