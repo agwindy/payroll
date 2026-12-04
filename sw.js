@@ -6,7 +6,7 @@
      langsung terpakai; cache hanya cadangan saat offline.
    - Data Supabase (api.supabase.co / auth / rest): TIDAK pernah di-cache,
      selalu lewat jaringan, supaya data gaji & login selalu terbaru. */
-const CACHE = 'payroll-spbu-v3';
+const CACHE = 'payroll-spbu-v4';
 const CORE = [
   './',
   './index.html',
@@ -24,6 +24,10 @@ self.addEventListener('install', (e) => {
   );
 });
 
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
@@ -39,6 +43,9 @@ self.addEventListener('fetch', (e) => {
 
   // 1. Data & login Supabase: selalu jaringan, jangan di-cache.
   if (url.hostname.includes('supabase.co')) return;
+
+  // 1b. version.json: selalu jaringan (cek pembaruan), jangan di-cache.
+  if (url.pathname.endsWith('/version.json')) return;
 
   // 2. Halaman aplikasi: coba jaringan dulu, kalau gagal pakai cache.
   if (req.mode === 'navigate') {

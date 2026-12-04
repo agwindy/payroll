@@ -602,6 +602,21 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
   .stat2 .k .kic{width:24px;height:24px;min-width:24px;font-size:12.5px;border-radius:8px}
 }
 
+
+/* ===== Pembaruan + Tentang 2026-12-04 ===== */
+#updBanner{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3500;background:var(--card);border:1.5px solid var(--green);border-radius:18px;box-shadow:var(--shadow-lg);padding:14px 16px;display:none}
+#updBanner.on{display:block}
+#updBanner .ut{font-weight:800;font-size:15px}
+#updBanner .us{font-size:12.5px;color:var(--muted);margin:3px 0 10px}
+#updBanner .urow{display:flex;gap:8px;flex-wrap:wrap}
+#updBanner .btn{flex:1;min-width:110px}
+@media(min-width:900px){#updBanner{left:auto;right:24px;bottom:24px;width:400px}}
+.aboutlogo{width:84px;height:84px;border-radius:22px;box-shadow:var(--shadow-lg)}
+.chg{margin-top:10px}
+.chg .cv{font-weight:800;font-size:14px}
+.chg .cd{font-size:12px;color:var(--muted);margin-bottom:4px}
+.chg ul{margin:4px 0 0 18px;padding:0;font-size:13.5px;line-height:1.55}
+
 </style>
 </head>
 <body>
@@ -781,7 +796,14 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
     <button class="mrow" onclick="go('laporan')"><div class="mi">📊</div><div class="mt"><b>Laporan gaji</b><div>Ringkasan per periode & jabatan</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('reward')"><div class="mi">🏆</div><div class="mt"><b>Reward audit</b><div>Penghargaan hasil audit</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('pengaturan')"><div class="mi">⚙️</div><div class="mt"><b>Pengaturan</b><div>Penanggung jawab, kunci, backup</div></div><span class="arr">›</span></button>
+    <button class="mrow" onclick="go('tentang')"><div class="mi">ℹ️</div><div class="mt"><b>Tentang</b><div>Versi aplikasi & pembaruan</div></div><span class="arr">›</span></button>
     <button class="mrow" style="justify-content:center" onclick="signOut()"><b style="color:var(--red)">Keluar</b></button>
+  </section>
+
+  <!-- TENTANG -->
+  <section class="screen" id="s-tentang">
+    <div class="backrow"><button class="iconbtn" onclick="go('lainnya')">←</button><div><div class="ttl">Tentang</div><div class="sub">Payroll SPBU 34-17603</div></div></div>
+    <div id="aboutBody"></div>
   </section>
 
   <!-- PENGELUARAN -->
@@ -951,6 +973,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
 <!-- BOTTOM NAV -->
 <div id="busyOverlay"><div class="busycard"><div class="busyspin"></div><div class="busytxt" id="busyTxt">Menyiapkan file…</div></div></div>
+<div id="updBanner"></div>
 <nav class="bnav" id="bnav" style="display:none">
   <button data-tab="beranda" class="on" onclick="go('beranda')"><span class="ic">▦</span>Beranda</button>
   <button data-tab="karyawan" onclick="go('karyawan')"><span class="ic">👥</span>Karyawan</button>
@@ -1055,7 +1078,7 @@ function toggleTheme(){darkOverride=!(document.documentElement.dataset.theme==='
 
 /* ================= NAV ================= */
 function go(name){
-  if(['pengeluaran','slip','laporan','reward','pengaturan','catatan'].includes(name)&&curTab!==name)screenStack.push(curTab);
+  if(['pengeluaran','slip','laporan','reward','pengaturan','catatan','tentang'].includes(name)&&curTab!==name)screenStack.push(curTab);
   curTab=name;
   try{document.documentElement.scrollTop=0;document.body.scrollTop=0;
   window.scrollTo(0,0);}catch(_){}
@@ -1079,6 +1102,7 @@ function renderScreen(n){
   else if(n==='reward')renderReward();
   else if(n==='pengaturan')renderSettings();
   else if(n==='catatan')renderCatatan();
+  else if(n==='tentang'){renderAbout();checkUpdate(false)}
 }
 function renderAll(){renderScreen(curTab)}
 
@@ -1212,6 +1236,31 @@ function openNotif(){const list=buildNotifs();const read=notifReadSet();
 async function askNotifPerm(){try{if(!('Notification' in window))return toast('Perangkat tidak mendukung notifikasi.','warn');const p=await Notification.requestPermission();if(p==='granted'){toast('Notifikasi perangkat aktif.','ok');notifyDevice('Notifikasi aktif','Payroll SPBU 34-17603 akan memberi tahu bila payroll selesai.')}else toast('Izin notifikasi tidak diberikan.','warn');openNotif()}catch(e){toast('Gagal meminta izin notifikasi.','err')}}
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
+/* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
+const APP_VERSION='1.2.0';const APP_BUILD='4 Desember 2026';
+let _latestInfo=null;
+function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
+async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+async function checkUpdate(manual){const info=await fetchLatest();_latestInfo=info;
+  if(info&&verCmp(info.version,APP_VERSION)>0){showUpdateBanner(info);notifyDevice('Pembaruan tersedia','Payroll SPBU 34-17603 versi '+info.version+' sudah tersedia.');if(manual)toast('Versi baru '+info.version+' tersedia.','ok')}
+  else if(manual)toast(info?'Aplikasi sudah versi terbaru ('+APP_VERSION+').':'Tidak dapat memeriksa pembaruan (offline?).',info?'ok':'warn');
+  renderAbout();return info}
+function showUpdateBanner(info){if(sessionStorage.getItem('updDismiss-'+info.version))return;const b=$('updBanner');if(!b)return;
+  b.innerHTML=`<div class="ut">🎉 Versi baru ${esc(info.version)} tersedia</div><div class="us">${esc(info.notes||'Perbarui untuk fitur dan perbaikan terbaru.')}</div><div class="urow"><button class="btn pri sm" onclick="applyUpdate()">Perbarui sekarang</button><a class="btn sec sm" style="text-decoration:none;text-align:center" href="./${esc(info.apk||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK</a><button class="btn sec sm" onclick="dismissUpdate('${esc(info.version)}')">Nanti</button></div>`;
+  b.classList.add('on')}
+function dismissUpdate(v){try{sessionStorage.setItem('updDismiss-'+v,'1')}catch(e){}const b=$('updBanner');if(b)b.classList.remove('on')}
+async function applyUpdate(){showBusy('Memperbarui aplikasi…');try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})}}}catch(e){}
+  setTimeout(()=>{try{location.reload()}catch(e){hideBusy()}},700)}
+function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestInfo;const hasNew=info&&verCmp(info.version,APP_VERSION)>0;
+  el.innerHTML=`<div style="text-align:center;padding:8px 0 2px"><img class="aboutlogo" src="./icon-192.png" alt="Payroll SPBU 34-17603"><div style="font-weight:800;font-size:19px;margin-top:10px">Payroll SPBU 34-17603</div><div style="color:var(--muted);font-size:13px">Versi ${APP_VERSION} · ${APP_BUILD}</div></div>
+  <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
+  <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
+  <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
+  <div class="chg"><div class="cv">Versi 1.2.0</div><div class="cd">4 Desember 2026</div><ul><li>Foto profil karyawan tampil di Riwayat, sama seperti di Payroll.</li><li>Notifikasi pembaruan: versi baru bisa langsung diperbarui / APK diunduh.</li><li>Halaman Tentang dengan info versi & riwayat perubahan.</li></ul></div>
+  <div class="chg"><div class="cv">Versi 1.1.0</div><div class="cd">4 Desember 2026</div><ul><li>Pusat notifikasi (lonceng) + notifikasi perangkat.</li><li>Tampilan Unduh & Bagikan baru (WhatsApp, salin teks, nama file rapi).</li><li>Judul aplikasi Payroll SPBU 34-17603; kartu dashboard tidak terpotong.</li></ul></div>
+  <div class="chg"><div class="cv">Versi 1.0.0</div><div class="cd">3 Desember 2026</div><ul><li>Rilis awal: payroll & kasbon, slip dan laporan PDF A4, aman-simpan anti-gagal, PWA + APK Android.</li></ul></div></div>`}
+setTimeout(()=>{try{checkUpdate(false)}catch(e){}},2500);
+
 /* ===== Auto-fit kartu statistik 2026-12-04 ===== */
 function fitStatVals(){try{document.querySelectorAll('.stat2 .v').forEach(el=>{const min=el.classList.contains('v')?12.5:9;el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);let guard=0;while(el.scrollWidth>el.clientWidth+1&&s>min&&guard++<24){s-=0.5;el.style.fontSize=s+'px'}})}catch(e){}}
 let _fitT=null;window.addEventListener('resize',()=>{clearTimeout(_fitT);_fitT=setTimeout(fitStatVals,150)});
@@ -1811,8 +1860,8 @@ function renderHistory(){const list0=db.payrolls.slice().sort((a,b)=>b.period.lo
   const list=list0.filter(p=>(!histFilter||p.period===resolvePeriod(histFilter))&&(!histPos||p.position===histPos)&&(!hq||p.name.toLowerCase().includes(hq)||p.period.includes(hq)));
   $('histCount').textContent=list.length+' data';
   $('histList').innerHTML=list.length?list.map(p=>{const locked=isPeriodLocked(p.period);
-    return `<div class="lcard" onclick="openSlipOf('${p.id}')">
-      <div class="avt">${esc(p.name.charAt(0).toUpperCase())}</div>
+    const _e=db.employees.find(x=>x.id===p.employeeId);return `<div class="lcard" onclick="openSlipOf('${p.id}')">
+      <div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div>
       <div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${formatMonthYear(p.period)}${p.receivedFlag?` · ✓ Sudah diterima`:``}</div></div>
       <div class="rt"><div class="amt num">${rupiah(p.received)}</div>
         <span class="badge ${locked?'lock':'wait'}">${locked?'🔒 Terkunci':'Draft'}</span></div>
