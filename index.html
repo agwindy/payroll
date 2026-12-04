@@ -562,6 +562,13 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
 /* Chip jabatan desktop membungkus ke baris kedua (dipulihkan 2026-12-04; lapisan 2026-12-03 hilang saat login dikembalikan) */
 @media(min-width:900px){.chips{flex-wrap:wrap;overflow-x:visible}}
+
+/* ===== Badge Sudah/Belum proporsional 2026-12-04 ===== */
+.payrow .grow{flex:1;min-width:0}
+.payrow .nm,.payrow .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.payrow .badge{flex:none;white-space:nowrap;align-self:center;margin-top:0}
+@media (max-width:899px){.payrow{gap:8px;padding:12px}.payrow .avt{width:44px;height:44px;min-width:44px;font-size:19px}.payrow .mt{font-size:11.5px}.payrow .badge{padding:3px 9px}}
+
 </style>
 </head>
 <body>
