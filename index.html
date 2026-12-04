@@ -592,6 +592,16 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 @keyframes bspin{to{transform:rotate(360deg)}}
 .busytxt{font-weight:800;font-size:14.5px}
 
+
+/* ===== Kartu statistik tidak terpotong 2026-12-04 ===== */
+.stat2 .k{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+.stat2 .k .kic{flex:none}
+@media(max-width:899px){
+  .stat2 .card{padding:13px 13px}
+  .stat2 .k{font-size:10.5px;letter-spacing:.3px;gap:6px}
+  .stat2 .k .kic{width:24px;height:24px;min-width:24px;font-size:12.5px;border-radius:8px}
+}
+
 </style>
 </head>
 <body>
@@ -1202,6 +1212,11 @@ function openNotif(){const list=buildNotifs();const read=notifReadSet();
 async function askNotifPerm(){try{if(!('Notification' in window))return toast('Perangkat tidak mendukung notifikasi.','warn');const p=await Notification.requestPermission();if(p==='granted'){toast('Notifikasi perangkat aktif.','ok');notifyDevice('Notifikasi aktif','Payroll SPBU 34-17603 akan memberi tahu bila payroll selesai.')}else toast('Izin notifikasi tidak diberikan.','warn');openNotif()}catch(e){toast('Gagal meminta izin notifikasi.','err')}}
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
+/* ===== Auto-fit kartu statistik 2026-12-04 ===== */
+function fitStatVals(){try{document.querySelectorAll('.stat2 .v').forEach(el=>{const min=el.classList.contains('v')?12.5:9;el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);let guard=0;while(el.scrollWidth>el.clientWidth+1&&s>min&&guard++<24){s-=0.5;el.style.fontSize=s+'px'}})}catch(e){}}
+let _fitT=null;window.addEventListener('resize',()=>{clearTimeout(_fitT);_fitT=setTimeout(fitStatVals,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(fitStatVals,0));
+
 function slipShareText(p){const L=['*SLIP GAJI — SPBU 34-17603*','Nama: '+p.name+' ('+(p.position||'-')+')','Periode: '+formatMonthYear(p.period),'Gaji pokok: '+rupiah(p.baseSalary||p.salary)];
   if(p.isTraining)L.push('Gaji training: '+rupiah(p.salary));
   L.push('Total potongan: '+rupiah(p.totalCut),'*Gaji diterima: '+rupiah(p.received)+'*');
@@ -1482,7 +1497,7 @@ document.addEventListener('click',e=>{const dd=$('dashPerDd');if(dd&&!dd.contain
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDashPer()});
 window.addEventListener('scroll',e=>{if(e.target!==$('dashPerMenu'))closeDashPer()},true);
 window.addEventListener('resize',closeDashPer);
-function renderBeranda(){setTimeout(updateNotifBadge,0);const cm=currentMonth();
+function renderBeranda(){setTimeout(()=>{updateNotifBadge();fitStatVals()},0);const cm=currentMonth();
   const gs=$('greetSub');if(gs)gs.textContent=greetNow()+' · '+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   if(dashPer&&dashPer!==cm&&!periods().includes(dashPer))dashPer='';
   const per=dashPer||cm;
@@ -2035,7 +2050,7 @@ function setSlipPer(v){slipPer=v;
   const pf=resolvePeriod(v);if(pf){const l=db.payrolls.filter(x=>x.period===pf).sort((a,b)=>a.name.localeCompare(b.name));if(l.length)slipSelId=l[0].id}
   renderSlipScreen()}
 function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div class="repgrp">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}${p.receivedFlag?` <span style="color:#0b6e55">✓</span>`:``}</div>${p.isTraining?`<div style="font-size:11px;color:var(--muted);text-align:right">Training · pokok ${rupiah(p.baseSalary||p.salary)}</div>`:''}</div></div>`});return html}
-function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setRepFilter');
+function renderReport(){setTimeout(fitStatVals,0);$('repChips').innerHTML=periodSelectHTML(repFilter,'setRepFilter');
   const rows=reportRows();const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const rpos=[...new Set(rows.map(p=>p.position))].sort((a,b)=>positionOrder(a)-positionOrder(b)||String(a).localeCompare(String(b),'id'));
   $('repPosChips').innerHTML=chipsHTML([{v:'',l:'Semua jabatan'},...rpos.map(p=>({v:p,l:p}))],repPos,'setRepPos');
