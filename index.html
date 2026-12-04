@@ -559,6 +559,9 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 @media (min-width:900px){
   .sticky-act{bottom:20px}
 }
+
+/* Chip jabatan desktop membungkus ke baris kedua (dipulihkan 2026-12-04; lapisan 2026-12-03 hilang saat login dikembalikan) */
+@media(min-width:900px){.chips{flex-wrap:wrap;overflow-x:visible}}
 </style>
 </head>
 <body>
@@ -1044,12 +1047,36 @@ function renderAll(){renderScreen(curTab)}
 /* ================= SUPABASE ================= */
 function getSupabaseClient(){if(supabaseClient)return supabaseClient;const u=String(window.SUPABASE_URL||'').trim(),k=String(window.SUPABASE_ANON_KEY||'').trim();if(!u||!k||u.includes('YOUR_'))throw new Error('Supabase belum dikonfigurasi di config.js');supabaseClient=window.supabase.createClient(u,k);return supabaseClient}
 async function loadDB(){const sb=getSupabaseClient();const{data:ss}=await sb.auth.getSession();currentUser=ss.session?.user||null;if(!currentUser){showApp(false);return false}
-  const{data,error}=await sb.from('app_state').select('data').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;
-  if(!data){await sb.from('app_state').insert({user_id:currentUser.id,data:DEFAULT_DB})}
-  else{db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),data.data||{});db.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)),db.settings||{});db.positions=normalizePositions(db.positions)}
-  showApp(true);return true}
+  const{data,error}=await sb.from('app_state').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;
+  if(!data){const nowIso=new Date().toISOString();const{error:ie}=await sb.from('app_state').insert({user_id:currentUser.id,data:DEFAULT_DB,updated_at:nowIso});if(ie)throw ie;lastServerUpdatedAt=nowIso;db=JSON.parse(JSON.stringify(DEFAULT_DB))}
+  else{db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),data.data||{});db.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)),db.settings||{});db.positions=normalizePositions(db.positions);lastServerUpdatedAt=data.updated_at||null}
+  showApp(true);recoverPendingSave(data?data.data:null);return true}
+/*SAVE-SAFETY-BEGIN*/
 let saving=Promise.resolve();
-function saveDB(){const snap=JSON.parse(JSON.stringify(db));saving=saving.then(()=>getSupabaseClient().from('app_state').upsert({user_id:currentUser.id,data:snap,updated_at:new Date().toISOString()},{onConflict:'user_id'})).catch(e=>toast('Gagal menyimpan: '+e.message,'err'));return saving}
+let lastServerUpdatedAt=null,saveDirty=false,saveConflict=false,saveInFlight=false,saveAttempts=0,saveRetryTimer=null,savePillTimer=null;
+const SAVE_RETRY_DELAYS=[3000,8000,20000,45000,90000];
+const PENDING_KEY='spbu_pending_save';
+function persistPendingSave(){if(!currentUser)return;try{localStorage.setItem(PENDING_KEY,JSON.stringify({data:db,savedAt:Date.now(),baseUpdatedAt:lastServerUpdatedAt,userId:currentUser.id,photosStripped:false}))}catch(_){try{const slim=JSON.parse(JSON.stringify(db));(slim.employees||[]).forEach(e=>{if(e.photo)e.photo=''});localStorage.setItem(PENDING_KEY,JSON.stringify({data:slim,savedAt:Date.now(),baseUpdatedAt:lastServerUpdatedAt,userId:currentUser.id,photosStripped:true}))}catch(__){}}}
+function clearPendingSave(){try{localStorage.removeItem(PENDING_KEY)}catch(_){}}
+function readPendingSave(){try{const raw=localStorage.getItem(PENDING_KEY);if(!raw)return null;const p=JSON.parse(raw);if(!p||!p.data||!currentUser||p.userId!==currentUser.id)return null;return p}catch(_){return null}}
+function applyPendingData(p,serverRaw){db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB)),p.data||{});db.settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_DB.settings)),db.settings||{});db.positions=normalizePositions(db.positions);if(p.photosStripped&&serverRaw&&Array.isArray(serverRaw.employees)){const byId={};serverRaw.employees.forEach(e=>{if(e&&e.id)byId[e.id]=e});(db.employees||[]).forEach(e=>{if(e&&!e.photo&&byId[e.id]&&byId[e.id].photo)e.photo=byId[e.id].photo})}}
+function recoverPendingSave(serverRaw){const p=readPendingSave();if(!p)return;if(p.baseUpdatedAt&&lastServerUpdatedAt&&p.baseUpdatedAt===lastServerUpdatedAt){applyPendingData(p,serverRaw);saveDirty=true;saveDB();toast('Perubahan offline berhasil dipulihkan dan disimpan.')}else{applyPendingData(p,serverRaw);saveDirty=true;saveConflict=true;updateSavePill();showSaveConflictModal()}}
+function showSaveConflictModal(){confirmModal('Data berubah di perangkat lain','Ada perubahan yang belum tersimpan dari perangkat ini, tapi data di server sudah berubah (mungkin dari HP atau tab lain). Pilih salah satu: "Muat data terbaru" membuang perubahan di perangkat ini; "Pakai data perangkat ini" menimpa data server dengan data di layar ini. Batal = putuskan nanti, data perangkat ini tetap tersimpan aman di perangkat.','Muat data terbaru',async()=>{clearPendingSave();saveConflict=false;saveDirty=false;updateSavePill();try{await loadDB();renderAll();toast('Data terbaru dimuat.','warn')}catch(e){toast('Gagal memuat: '+e.message,'err')}},'⚠️','Pakai data perangkat ini',()=>{confirmModal('Timpa data server?','Data di server, termasuk perubahan dari perangkat lain, akan diganti dengan data dari perangkat ini. Perubahan dari perangkat lain yang belum ada di layar ini akan hilang. Lanjutkan hanya bila data di perangkat ini yang paling benar.','Ya, timpa server',()=>forceSaveLocal(),'⚠️')})}
+async function forceSaveLocal(){try{const sb=getSupabaseClient();const{data,error}=await sb.from('app_state').select('updated_at').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;lastServerUpdatedAt=data?data.updated_at:null;saveConflict=false;saveAttempts=0;updateSavePill();await saveDB();if(!saveDirty&&!saveConflict)toast('Data perangkat ini berhasil disimpan ke server.')}catch(e){toast('Gagal menyimpan: '+e.message,'err');updateSavePill()}}
+function ensureSavePill(){let el=document.getElementById('savePill');if(el)return el;el=document.createElement('button');el.id='savePill';el.type='button';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:98;display:none;align-items:center;gap:8px;background:#b45309;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.28);cursor:pointer;max-width:calc(100vw - 32px)';el.addEventListener('click',()=>{if(saveConflict)showSaveConflictModal();else if(saveDirty){saveAttempts=0;saveDB()}});document.body.appendChild(el);return el}
+function updateSavePill(){const el=ensureSavePill();if(saveConflict){el.textContent='⚠ Data berubah di perangkat lain — ketuk untuk pilihan';el.style.display='flex'}else if(saveDirty&&saveAttempts>0){el.textContent='⚠ Belum tersimpan — ketuk untuk coba lagi';el.style.display='flex'}else if(saveDirty&&saveInFlight){el.textContent='Menyimpan…';el.style.display='flex'}else{el.style.display='none'}}
+function scheduleSaveRetry(){if(saveRetryTimer||saveConflict)return;const d=SAVE_RETRY_DELAYS[Math.min(Math.max(saveAttempts-1,0),SAVE_RETRY_DELAYS.length-1)];saveRetryTimer=setTimeout(()=>{saveRetryTimer=null;if(saveDirty&&!saveConflict)saveDB()},d)}
+async function doSaveOnce(){if(!currentUser||saveConflict)return;const snapStr=JSON.stringify(db);const snap=JSON.parse(snapStr);const nowIso=new Date().toISOString();saveInFlight=true;savePillTimer=setTimeout(updateSavePill,1200);updateSavePill();
+  try{const sb=getSupabaseClient();
+    let serverTs=nowIso;
+    if(lastServerUpdatedAt){const{data,error}=await sb.from('app_state').update({data:snap,updated_at:nowIso}).eq('user_id',currentUser.id).eq('updated_at',lastServerUpdatedAt).select('updated_at');if(error)throw error;if(!data||!data.length){saveConflict=true;saveDirty=true;persistPendingSave();updateSavePill();showSaveConflictModal();return}if(data[0]&&data[0].updated_at)serverTs=data[0].updated_at}
+    else{const{data,error}=await sb.from('app_state').upsert({user_id:currentUser.id,data:snap,updated_at:nowIso},{onConflict:'user_id'}).select('updated_at');if(error)throw error;if(data&&data[0]&&data[0].updated_at)serverTs=data[0].updated_at}
+    const wasRetry=saveAttempts>0;lastServerUpdatedAt=serverTs;saveAttempts=0;if(JSON.stringify(db)===snapStr){saveDirty=false;clearPendingSave()}if(wasRetry)toast('Berhasil tersimpan.');
+  }catch(e){saveAttempts++;saveDirty=true;persistPendingSave();if(saveAttempts===1)toast('Gagal menyimpan — akan dicoba lagi otomatis.','err');scheduleSaveRetry()}
+  finally{saveInFlight=false;if(savePillTimer){clearTimeout(savePillTimer);savePillTimer=null}updateSavePill()}}
+function saveDB(){saveDirty=true;persistPendingSave();updateSavePill();saving=saving.then(()=>doSaveOnce());return saving}
+if(typeof window!=='undefined'&&!window.__saveSafetyInit){window.__saveSafetyInit=true;window.addEventListener('beforeunload',e=>{if(saveDirty){e.preventDefault();e.returnValue=''}});window.addEventListener('online',()=>{if(saveDirty&&!saveConflict){saveAttempts=0;saveDB()}})}
+/*SAVE-SAFETY-END*/
 function showApp(v){$('authScreen').style.display=v?'none':'flex';$('app').style.display=v?'block':'none';$('bnav').style.display=v?'flex':'none'}
 
 /* ================= AUTH ================= */
@@ -1101,7 +1128,8 @@ async function signUp(){try{const p=$('signupPassword').value,c=$('signupPasswor
 function authErr(e){const m=String(e?.message||e);
   toast(/invalid login/i.test(m)?'Login gagal. Email atau kata sandi salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m,'err');
   const s=$('authSetup');s.textContent=/invalid login/i.test(m)?'Email atau password salah.':/already registered/i.test(m)?'Email sudah terdaftar.':m;s.classList.add('on')}
-async function signOut(){await getSupabaseClient().auth.signOut();currentUser=null;appReady=false;showApp(false)}
+async function signOut(){if(saveDirty){confirmModal('Data belum tersimpan','Perubahan terakhir belum berhasil tersimpan ke server. Data offline tetap tersimpan di perangkat ini dan akan dipulihkan saat masuk lagi dengan akun yang sama. Tetap keluar?','Keluar',()=>doSignOut(),'⚠️');return}doSignOut()}
+async function doSignOut(){await getSupabaseClient().auth.signOut();currentUser=null;appReady=false;showApp(false)}
 function bootOnce(){if(!bootPromise)bootPromise=boot().finally(()=>bootPromise=null);return bootPromise}
 async function boot(){
   try{try{const em=localStorage.getItem('spbu_email');if(em&&$('authEmail')){$('authEmail').value=em}}catch(_){}
@@ -1183,18 +1211,6 @@ function recalcKasbonChain(empId){if(!empId)return;const chain=db.payrolls.filte
     else if(p.kasbonNew===undefined)p.kasbonNew=Math.max(0,(Number(p.kasbon)||0)-carry);
     const kn=Number(p.kasbonNew)||0,kas=carry+kn,cut=Math.min(Math.max(Number(p.kasbonCut)||0,0),kas),mines=Number(p.mines)||0,abs=Number(p.absentCut)||0,sisa=Math.max(kas-cut,0);
     p.kasbon=kas;p.kasbonCut=cut;p.sisaKasbon=sisa;p.totalCut=cut+mines+abs;p.received=(p.hasCustomRecv||(Number(p.receivedCustom)||0)>0)?(Number(p.receivedCustom)||0):(Number(p.salary)||0)-p.totalCut;carry=sisa})}
-function savePayrollWizard(){const eid=wiz.empId,period=$('wPeriod').value;if(!eid||!period){toast('Lengkapi data.','warn');return}
-  if(!guardPeriod(period))return;
-  if(!wiz.editId&&db.payrolls.some(p=>p.employeeId===eid&&p.period===period)){toast('Payroll periode ini sudah terinput — tidak bisa dobel.','err');return}
-  const e=db.employees.find(x=>x.id===eid);const c=wizCalc();
-  if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
-  const pic=globalPIC()||'Ricky Wahyudi';
-  const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:raw($('wKasbon').value),kasbonNew:raw($('wKasbonNew').value),kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,receivedFlag:($('wReceived')?$('wReceived').checked:false),receivedCustom:c.receivedCustom||0,hasCustomRecv:!!(c.hasCustomRecv||(c.receivedCustom||0)>0),pic,createdAt:new Date().toISOString()};
-  if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
-  recalcKasbonChain(eid);saveDB();
-  toast('Payroll berhasil tersimpan.');
-  wiz.step=1;wiz.empId=null;wiz.editId=null;
-  renderWizard();renderBeranda();if(curTab==='riwayat')renderHistory()}
 function deletePayroll(id){const r=db.payrolls.find(p=>p.id===id);if(!r)return;if(!guardPeriod(r.period))return;
   confirmModal('Hapus Payroll?','Payroll '+r.name+' periode '+formatMonthYear(r.period)+' akan dihapus permanen.','Hapus',()=>requestPinForAction(()=>{const r2=db.payrolls.find(p=>p.id===id);const eid=r2?.employeeId;db.payrolls=db.payrolls.filter(p=>p.id!==id);if(eid)recalcKasbonChain(eid);saveDB();renderHistory();renderBeranda();toast('Payroll telah dihapus.')},'Masukkan PIN untuk menghapus.'))}
 function saveExpenseFromSheet(){const xid=$('xId').value;const date=$('xDate').value;
@@ -1583,7 +1599,7 @@ function renderWizard(){const cm=currentMonth();
     bindWizSlide();
   }else if(wiz.step===2){const e=db.employees.find(x=>x.id===wiz.empId);if(!e){wiz.step=1;renderWizard();return}
     const prev=db.payrolls.filter(p=>p.employeeId===e.id&&p.period<$('wizPeriod').textContent?false:false);
-    const cm2=currentMonth();
+    const cm2=wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||currentMonth()):currentMonth();/* edit: periode lama dipertahankan */
     const prevP=db.payrolls.filter(p=>p.employeeId===e.id&&p.period<cm2).sort((a,b)=>b.period.localeCompare(a.period))[0];
     const carry=prevP?(Number(prevP.sisaKasbon)||0):0;
     const _kn=db.dailyNotes.filter(n=>n.employeeId===e.id&&n.type==='kasbon'&&String(n.date).slice(0,7)===cm2);
@@ -1591,7 +1607,7 @@ function renderWizard(){const cm=currentMonth();
     const _kSum=_kn.reduce((s,n)=>s+(+n.amount||0),0),_mSum=_mn.reduce((s,n)=>s+(+n.amount||0),0);const _oldR=wiz.editId?db.payrolls.find(x=>x.id===wiz.editId):null;const _cr=wiz.snap?(wiz.snap.receivedCustom||0):(_oldR?.receivedCustom||0);const _crOn=wiz.snap?!!(wiz.snap.hasCustomRecv||(wiz.snap.receivedCustom||0)>0):!!(_oldR?.hasCustomRecv||(_oldR?.receivedCustom||0)>0);const _rf2=wiz.snap?!!wiz.snap.receivedFlag:!!(_oldR?.receivedFlag);
     $('wizBody').innerHTML=`
     <input type="hidden" id="wPeriod" value="${cm2}">
-    ${wiz.editId?'<div class="notice2 info">Mengubah payroll yang sudah ada — simpan akan menimpa data lama.</div>':''}
+    ${wiz.editId?'<div class="notice2 info">Mengubah payroll periode '+formatMonthYear(cm2)+' — simpan menimpa data lama, periode tidak berubah.</div>':''}
     ${carry>0?`<div class="notice2 info">Kasbon diteruskan dari ${formatMonthYear(prevP.period)}: <b>${rupiah(carry)}</b></div>`:''}
     ${(_kSum>0||_mSum>0)?`<div class="notice2 info" style="cursor:pointer" onclick="wizNoteDetail('${e.id}','${cm2}')">📝 Terintegrasi dari Catatan karyawan (${formatMonthYear(cm2)}): ${_kn.length} kasbon <b>${rupiah(_kSum)}</b>${_mSum>0?` · ${_mn.length} mines <b>${rupiah(_mSum)}</b>`:''} — nominal sudah diisi otomatis. <u>Ketuk untuk detail</u></div>`:''}
     <div class="card" style="box-shadow:none;margin-bottom:12px;display:flex;align-items:center;gap:14px">
@@ -1620,12 +1636,12 @@ function renderWizard(){const cm=currentMonth();
     <div id="wizCalc"></div>
     <div class="sticky-act"><div style="display:flex;gap:10px"><button class="btn sec" onclick="wiz.step=1;renderWizard()">← Kembali</button><button class="btn pri" onclick="wizToStep3()">Lanjut</button></div></div>`;
     wizCalcBox();
-  }else{const e=db.employees.find(x=>x.id===wiz.empId);const c=wiz.snap||wizCalc();const _rf=wiz.snap?!!c.receivedFlag:(wiz.editId?!!((db.payrolls.find(x=>x.id===wiz.editId)||{}).receivedFlag):false);
+  }else{const e=db.employees.find(x=>x.id===wiz.empId);const c=wiz.snap||wizCalc();const _per3=c.period||(wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||currentMonth()):currentMonth());const _rf=wiz.snap?!!c.receivedFlag:(wiz.editId?!!((db.payrolls.find(x=>x.id===wiz.editId)||{}).receivedFlag):false);
     $('wizBody').innerHTML=`
     <div class="card" style="box-shadow:none">
       <div style="text-align:center;margin-bottom:12px">
       <div class="avt" style="width:64px;height:64px;min-width:64px;font-size:24px;margin:0 auto 10px;${e.photo?'cursor:zoom-in':''}" ${e.photo?`onclick="openPhotoBig('${e.photo}')"`:''}>${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
-      <b style="font-size:18px">${esc(e.name)}</b><div style="color:var(--muted);font-size:13px">${esc(e.position)} · ${formatMonthYear(currentMonth())}</div></div>
+      <b style="font-size:18px">${esc(e.name)}</b><div style="color:var(--muted);font-size:13px">${esc(e.position)} · ${formatMonthYear(_per3)}</div></div>
       <div class="rrow"><span>Gaji pokok</span><b class="num">${rupiah(c.baseSalary||c.salary)}</b></div>${c.isTraining?`<div class="rrow"><span>Gaji training</span><b class="num">${rupiah(c.salary)}</b></div>`:''}
       <div class="rrow"><span>Total potongan</span><b class="num" style="color:var(--red)">− ${rupiah(c.total)}</b></div>
       <div class="rrow"><span>Kasbon / Mines / Absen</span><b class="num">${rupiah(c.kasbon)} / ${rupiah(c.mines)} / ${rupiah(c.absen)}</b></div>
@@ -1949,7 +1965,7 @@ async function shareRaPdf(){await shareBlobPDF(buildRaPdf,'Laporan Reward Audit'
 function setSlipPer(v){slipPer=v;
   const pf=resolvePeriod(v);if(pf){const l=db.payrolls.filter(x=>x.period===pf).sort((a,b)=>a.name.localeCompare(b.name));if(l.length)slipSelId=l[0].id}
   renderSlipScreen()}
-function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div class="repgrp">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}${p.receivedFlag?` <span style="color:#0b6e55">✓</span>`:``}</div></div></div>`});return html}
+function reportListHTML(rowsView){let html='',last=null;rowsView.forEach(p=>{if(p.position!==last){last=p.position;html+=`<div class="repgrp">▸ ${esc(p.position||'-')}</div>`}const _e=db.employees.find(x=>x.id===p.employeeId);html+=`<div class="lcard" onclick="openSlipOf('${p.id}')"><div class="avt">${_e&&_e.photo?`<img src="${_e.photo}">`:esc(p.name.charAt(0).toUpperCase())}</div><div class="grow"><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.position)} · ${formatMonthYear(p.period)}</div></div><div class="rt"><div class="amt num">${rupiah(p.received)}${p.receivedFlag?` <span style="color:#0b6e55">✓</span>`:``}</div>${p.isTraining?`<div style="font-size:11px;color:var(--muted);text-align:right">Training · pokok ${rupiah(p.baseSalary||p.salary)}</div>`:''}</div></div>`});return html}
 function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setRepFilter');
   const rows=reportRows();const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const rpos=[...new Set(rows.map(p=>p.position))].sort((a,b)=>positionOrder(a)-positionOrder(b)||String(a).localeCompare(String(b),'id'));
@@ -1964,6 +1980,7 @@ function renderReport(){$('repChips').innerHTML=periodSelectHTML(repFilter,'setR
   $('repList').innerHTML=rowsView.length?reportListHTML(rowsView):'<div class="empty">Tidak ada data.</div>'}
 function setRepFilter(v){repFilter=v;renderReport()}
 function setRepPos(v){repPos=v;renderReport()}
+function trainFootText(rows){const tr=rows.filter(p=>p.isTraining);if(!tr.length)return '';return '† Gaji training (yang dibayar). Gaji pokok: '+tr.map(p=>(p.name||'-')+' '+rupiah(p.baseSalary||p.salary)).join('; ')}
 function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
   const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const t={salary:sum(rows.map(p=>p.salary)),cut:sum(rows.map(p=>p.totalCut)),received:sum(rows.map(p=>p.received)),kasbon:sum(rows.map(p=>p.kasbon))};
@@ -1973,13 +1990,13 @@ function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
   <div style="text-align:center;margin:16px 0 18px"><span style="background:#ddf3ec;color:#0b6e55;font-weight:800;font-size:13px;padding:7px 26px;border-radius:999px">Periode: ${repFilter?periodLabel(repFilter):'Semua Periode'}</span></div>
   <div style="border:1px solid #dbe2ea;border-radius:12px;overflow:hidden">
   <table style="width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed">
-    <colgroup><col style="width:3%"><col style="width:10%"><col style="width:8%"><col style="width:9%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:10.5%"></colgroup>
+    <colgroup><col style="width:3%"><col style="width:9.5%"><col style="width:8%"><col style="width:9.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:10.5%"></colgroup>
     <thead><tr style="background:#16345c;color:#fff">${['No','Nama Karyawan','Jabatan','Gaji Pokok','Kasbon Sebelumnya','Penambahan','Total Kasbon','Pot. Kasbon','Sisa Kasbon','Pot. Mines','Total Pot.','Diterima'].map((h,i)=>`<th style="padding:9px 4px;font-size:8px;text-transform:uppercase;letter-spacing:.3px;text-align:${i<3?'left':'right'}">${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((p,i)=>`<tr style="background:${i%2?'#f8fafc':'#fff'}">
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:center;color:#94a3b8">${i+1}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;font-weight:700">${esc(p.name)}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea">${esc(p.position||'-')}</td>
-      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rupiah(p.salary)}</td>
+      <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap">${rupiah(p.salary)}${p.isTraining?' †':''}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rupiah(p.kasbonOld||0)}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309">${rupiah(p.kasbonNew||0)}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;color:#b45309;font-weight:600">${rupiah(p.kasbon)}</td>
@@ -1989,6 +2006,7 @@ function reportHTMLforPdf(){const rows=reportRows();if(!rows.length)return null;
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;font-weight:600;color:#b91c1c">${rupiah(p.totalCut)}</td>
       <td style="padding:7px 3px;border:1px solid #d9e1ea;text-align:right;white-space:nowrap;font-weight:700;color:#16345c">${rupiah(p.received)}${p.receivedFlag?' *':''}</td></tr>`).join('')}</tbody></table></div>
   ${rows.some(p=>p.receivedFlag)?`<div style="font-size:10px;color:#0b6e55;font-weight:700;margin-top:8px">* Sudah diterima</div>`:''}
+  ${trainFootText(rows)?`<div style="font-size:10px;color:#0b6e55;font-weight:700;margin-top:4px">${esc(trainFootText(rows))}</div>`:''}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
     <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between"><span>Total Gaji Pokok</span><b>${rupiah(t.salary)}</b></div>
     <div style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between"><span>Total Potongan</span><b>${rupiah(t.cut)}</b></div>
@@ -2379,7 +2397,7 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
   // ---- tabel ----
   const sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
   const head=[['No','Nama Karyawan','Jabatan','Gaji Pokok','Kasbon Sebelumnya','Penambahan','Total Kasbon','Pot. Kasbon','Sisa Kasbon','Pot. Mines','Total Pot.','Diterima']];
-  const body=rows.map((p,i)=>[String(i+1),p.name||'-',p.position||'-',rupiah(p.salary),rupiah(p.kasbonOld||0),rupiah(p.kasbonNew||0),rupiah(p.kasbon),rupiah(p.kasbonCut),rupiah(p.sisaKasbon),rupiah(p.mines),rupiah(p.totalCut),p.receivedFlag?rupiah(p.received)+' *':rupiah(p.received)]);
+  const body=rows.map((p,i)=>[String(i+1),p.name||'-',p.position||'-',(p.isTraining?rupiah(p.salary)+' †':rupiah(p.salary)),rupiah(p.kasbonOld||0),rupiah(p.kasbonNew||0),rupiah(p.kasbon),rupiah(p.kasbonCut),rupiah(p.sisaKasbon),rupiah(p.mines),rupiah(p.totalCut),p.receivedFlag?rupiah(p.received)+' *':rupiah(p.received)]);
   const t={salary:sum(rows.map(p=>p.salary)),cut:sum(rows.map(p=>p.totalCut)),received:sum(rows.map(p=>p.received)),kasbon:sum(rows.map(p=>p.kasbon)),ko:sum(rows.map(p=>p.kasbonOld||0)),kn:sum(rows.map(p=>p.kasbonNew||0)),kc:sum(rows.map(p=>p.kasbonCut)),mn:sum(rows.map(p=>p.mines)),sk:sum(rows.map(p=>p.sisaKasbon))};
   const foot=[[{content:'TOTAL',colSpan:3,styles:{halign:'left',fontSize:7.2}},rupiah(t.salary),rupiah(t.ko),rupiah(t.kn),rupiah(t.kasbon),rupiah(t.kc),rupiah(t.sk),rupiah(t.mn),rupiah(t.cut),rupiah(t.received)]];
   doc.autoTable({head,body,foot,startY:134,margin:{left:MG,right:MG,top:0,bottom:130},
@@ -2389,7 +2407,8 @@ async function buildReportPdfText(){const rows=reportRows();if(!rows.length)retu
     columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:58},2:{cellWidth:44},3:{cellWidth:54,halign:'right'},4:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},5:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},6:{cellWidth:44,halign:'right',fontStyle:'bold',textColor:bw?[0]:[180,83,9]},7:{cellWidth:44,halign:'right'},8:{cellWidth:44,halign:'right',textColor:bw?[0]:[180,83,9]},9:{cellWidth:44,halign:'right'},10:{cellWidth:44,halign:'right',fontStyle:'bold',textColor:bw?[0]:[185,28,28]},11:{cellWidth:55,halign:'right',fontStyle:'bold'}},
     alternateRowStyles:{fillColor:bw?[245]:[250,252,254]}});
   let y=(doc.lastAutoTable?doc.lastAutoTable.finalY:134)+22;
-  if(rows.some(p=>p.receivedFlag)){doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(bw?[0]:[11,110,85]);doc.text('* Sudah diterima',MG,y-12);}
+  const _notes=[];if(rows.some(p=>p.receivedFlag))_notes.push('* Sudah diterima');const _tf=trainFootText(rows);if(_tf)_notes.push(_tf);
+  if(_notes.length){doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(bw?[0]:[11,110,85]);let _ny=y-12;_notes.forEach(n=>{doc.splitTextToSize(n,PW-MG*2).forEach(ln=>{doc.text(ln,MG,_ny);_ny+=9})});y=Math.max(y,_ny+6)}
   // ---- kartu rekap ----
   const cards=[['Total Gaji Pokok',rupiah(t.salary),G],['Total Kasbon',rupiah(t.kasbon),bw?[90,90,90]:[217,119,6]],['Total Potongan',rupiah(t.cut),bw?[110,110,110]:[124,58,237]],['Total Gaji Diterima',rupiah(t.received),bw?[60,60,60]:[5,150,105]]];
   const cw=(PW-MG*2-24)/4;
@@ -2653,7 +2672,7 @@ function wizNoteDetail(empId,per){
   $('infoModal').classList.add('on')}
 function wizToStep3(){if($('wSalary')){wiz.snap=wizCalc();wiz.snap.period=$('wPeriod').value;wiz.snap.kasbonOld=raw($('wKasbon').value);wiz.snap.kasbonNew=raw($('wKasbonNew').value)}
   wiz.step=3;renderWizard()}
-function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=s.period||currentMonth();if(!eid){toast('Pilih karyawan dulu.','warn');return}
+function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||s.period||currentMonth()):(s.period||currentMonth());if(!eid){toast('Pilih karyawan dulu.','warn');return}
   if(!guardPeriod(period))return;
   const e=db.employees.find(x=>x.id===eid);if(!e)return;
   if(!wiz.editId&&db.payrolls.some(p=>p.employeeId===eid&&p.period===period)){toast('Payroll periode ini sudah terinput — tidak bisa dobel.','err');return}
@@ -2699,9 +2718,10 @@ async function boot(){
   .cmbox .cic{width:62px;height:62px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:27px}
   .cmbox h3{margin:0 0 8px;font-size:19px}
   .cmbox p{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:1.55}
-  .cmbox .cbtns{display:flex;gap:10px}
+  .cmbox .cbtns{display:flex;gap:10px;flex-wrap:wrap}
   .cmbox .cbtns .btn{flex:1;min-height:50px}
   .cmbox #cmok{background:#dc2626;color:#fff;border-radius:16px}
+  .cmbox #cmextra{flex:1 1 100%;order:3;background:#b45309;color:#fff;border-radius:16px}
   `;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
@@ -2713,6 +2733,7 @@ async function boot(){
     <div class="cbtns">
       <button class="btn sec" onclick="closeCmodal()">Batal</button>
       <button class="btn" id="cmok" onclick="cmOkNow()">Hapus</button>
+      <button class="btn" id="cmextra" onclick="cmExtraNow()" style="display:none">Pilihan lain</button>
     </div>
   </div>`;
   document.body.appendChild(cm);
@@ -2732,16 +2753,19 @@ async function boot(){
     m=String(m);
     notify(/gagal|salah|tidak dapat|terkunci|tidak valid/i.test(m)?'err':'ok',m);
   };
-  let _cmFn=null;
-  window.confirmModal=function(title,desc,okLabel,fn,icon){
+  let _cmFn=null,_cmExtraFn=null;
+  window.confirmModal=function(title,desc,okLabel,fn,icon,extraLabel,extraFn){
     document.getElementById('cmtitle').textContent=title;
     document.getElementById('cmdesc').textContent=desc;
     document.getElementById('cmok').textContent=okLabel||'Hapus';
     document.getElementById('cmic').textContent=icon||'🗑️';
+    const ex=document.getElementById('cmextra');
+    if(extraLabel){ex.textContent=extraLabel;ex.style.display='';_cmExtraFn=extraFn||null}else{ex.style.display='none';_cmExtraFn=null}
     _cmFn=fn;document.getElementById('cmodal').classList.add('on');
   };
-  window.closeCmodal=function(){document.getElementById('cmodal').classList.remove('on');_cmFn=null;};
+  window.closeCmodal=function(){document.getElementById('cmodal').classList.remove('on');_cmFn=null;_cmExtraFn=null;};
   window.cmOkNow=function(){const f=_cmFn;_cmFn=null;closeCmodal();if(f)f();};
+  window.cmExtraNow=function(){const f=_cmExtraFn;_cmExtraFn=null;closeCmodal();if(f)f();};
   document.getElementById('cmodal').addEventListener('click',e=>{if(e.target.id==='cmodal')closeCmodal()});
 })();
 </script>
