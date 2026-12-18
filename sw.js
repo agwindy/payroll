@@ -6,7 +6,7 @@
      langsung terpakai; cache hanya cadangan saat offline.
    - Data Supabase (api.supabase.co / auth / rest): TIDAK pernah di-cache,
      selalu lewat jaringan, supaya data gaji & login selalu terbaru. */
-const CACHE = 'payroll-spbu-v5';
+const CACHE = 'payroll-spbu-v6';
 const CORE = [
   './',
   './index.html',

@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
-  "build": "2026-12-08",
+  "version": "1.2.2",
+  "build": "2026-12-18",
   "apk": "Payroll-SPBU-34-17603.apk",
-  "notes": "Catatan kasbon/mines kini selaras dengan payroll: ketidak-selaras terdeteksi dan bisa disamakan dari Ubah payroll."
+  "notes": "Menu periode Beranda kini tampil utuh tidak terpotong, dan animasi perpindahan halaman lebih ringan dan smooth."
 }

@@ -617,6 +617,65 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 .chg .cd{font-size:12px;color:var(--muted);margin-bottom:4px}
 .chg ul{margin:4px 0 0 18px;padding:0;font-size:13.5px;line-height:1.55}
 
+
+/* ===== Perbaikan hero periode + motion ringan v1.2.2 (2026-12-18) ===== */
+/* ============================================================
+   Perbaikan hero periode + motion lebih ringan — Payroll SPBU 34-17603
+   Lapisan CSS murni, ditempel sesudah CSS aplikasi yang ada
+   (di akhir blok style utama, sebelum penutup head).
+   Tidak mengubah warna, layout, login, PDF, atau logika.
+
+   1) Bug dropdown periode hero:
+      Animasi masuk layar lama memakai fill "both", sehingga
+      transform pada kartu hero tertahan selamanya (matrix identitas).
+      Akibatnya menu periode position:fixed di dalam hero dihitung
+      relatif terhadap hero, bukan layar, lalu terpotong
+      overflow:hidden hero — menu bergeser jauh ke bawah tombol
+      dan hanya item pertama yang terlihat.
+      Perbaikan: fill "backwards" (transform lepas sesudah animasi)
+      + hero hanya memudar tanpa transform, jadi menu selalu tepat
+      di bawah tombol, termasuk saat animasi masih berjalan.
+
+   2) Motion lebih ringan:
+      Transisi layar dipersingkat dan diperkecil jaraknya,
+      stagger dirapatkan, umpan balik ketuk dibuat cepat.
+      Karakter animasi lama dipertahankan, hanya lebih ringan.
+   ============================================================ */
+
+/* --- transisi layar: lebih singkat, fill backwards --- */
+.screen.on{animation:scrFade .22s ease backwards}
+.screen.on>*{animation:scrItemLite .3s cubic-bezier(.22,.61,.36,1) backwards}
+.screen.on>*:nth-child(2){animation-delay:.025s}
+.screen.on>*:nth-child(3){animation-delay:.05s}
+.screen.on>*:nth-child(4){animation-delay:.075s}
+.screen.on>*:nth-child(5){animation-delay:.1s}
+.screen.on>*:nth-child(6){animation-delay:.125s}
+.screen.on>*:nth-child(n+7){animation-delay:.15s}
+@keyframes scrItemLite{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* --- hero: hanya memudar, tanpa transform ---
+   Menu periode fixed di dalamnya tidak pernah ter-offset/terpotong.
+   z-index menjaga menu tetap di atas banner di bawah hero. */
+.screen.on>.hero{animation-name:scrFade;position:relative;z-index:6}
+
+/* --- ikon tab aktif: pop lebih lembut & singkat --- */
+.bnav button.on .ic{animation:icPopLite .24s ease}
+@keyframes icPopLite{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+/* --- umpan balik ketuk: cepat, transform saja --- */
+.bnav button,.btn,.chip,.iconbtn,.perdd-btn,.perdd-it,.banner button{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .09s ease,background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .18s ease}
+.bnav button:active .ic{transform:scale(.92)}
+.btn:active:not(:disabled),.chip:active,.iconbtn:active,
+.perdd-btn:active,.perdd-it:active{transform:scale(.98)}
+.perdd-menu.on{animation:perpop .14s ease backwards}
+
+/* --- gerak dikurangi: tetap dimatikan --- */
+@media (prefers-reduced-motion:reduce){
+  .screen.on,.screen.on>*,.bnav button.on .ic,.perdd-menu.on{animation:none!important}
+  .bnav button,.btn,.chip,.iconbtn,.perdd-btn,.perdd-it{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -1241,7 +1300,7 @@ async function askNotifPerm(){try{if(!('Notification' in window))return toast('P
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
 /* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
-const APP_VERSION='1.2.1';const APP_BUILD='8 Desember 2026';
+const APP_VERSION='1.2.2';const APP_BUILD='18 Desember 2026';
 let _latestInfo=null;
 function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -1260,6 +1319,7 @@ function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestI
   <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
   <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
   <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
+  <div class="chg"><div class="cv">Versi 1.2.2</div><div class="cd">18 Desember 2026</div><ul><li>Menu periode di Beranda diperbaiki: pilihan periode kini tampil utuh di bawah tombolnya, tidak lagi bergeser atau terpotong.</li><li>Animasi perpindahan halaman dibuat lebih ringan dan smooth, dengan umpan balik ketuk yang cepat.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.1</div><div class="cd">8 Desember 2026</div><ul><li>Catatan kasbon/mines yang berubah setelah payroll tersimpan kini terdeteksi: lonceng memberi tahu payroll yang belum selaras, dan Ubah payroll menyamakan kasbon tambahan dengan total Catatan terkini (mines bisa disamakan dengan satu ketuk).</li><li>Catatan pada periode terkunci tidak bisa ditambah, diubah, atau dihapus.</li><li>Kasbon periode sebelumnya pada slip dan laporan selalu mengikuti sisa kasbon bulan sebelumnya yang terkini, sehingga kasbon lama + kasbon tambahan = total kasbon — termasuk saat payroll lama dibuka lewat Ubah untuk menyembuhkan angka kasbon lama yang basi: ringkasan Ubah kini menampilkan kasbon lama terkini, sehingga total, sisa, dan gaji diterima tidak berubah oleh penyembuhan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.0</div><div class="cd">4 Desember 2026</div><ul><li>Foto profil karyawan tampil di Riwayat, sama seperti di Payroll.</li><li>Notifikasi pembaruan: versi baru bisa langsung diperbarui / APK diunduh.</li><li>Halaman Tentang dengan info versi & riwayat perubahan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.1.0</div><div class="cd">4 Desember 2026</div><ul><li>Pusat notifikasi (lonceng) + notifikasi perangkat.</li><li>Tampilan Unduh & Bagikan baru (WhatsApp, salin teks, nama file rapi).</li><li>Judul aplikasi Payroll SPBU 34-17603; kartu dashboard tidak terpotong.</li></ul></div>
