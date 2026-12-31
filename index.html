@@ -1501,7 +1501,7 @@ function buildNotifs(){const out=[];try{
   const tr=db.employees.filter(e=>e.status==='Training');
   if(tr.length)out.push({id:'training-'+tr.length,icon:'🎓',title:tr.length+' karyawan berstatus Training',sub:'Gaji memakai gaji training. Periksa masa training-nya.',act:"go('karyawan')"});
   const mm=catatanMismatch();
-  if(mm.length)out.push({id:'catatan-'+mm.map(x=>x.per).join('-')+'-'+mm.length,icon:'📝',title:mm.length+' payroll belum selaras dengan Catatan',sub:'Catatan kasbon/mines berubah setelah payroll tersimpan. Ketuk untuk melihat Report Catatan, lalu Ubah payrollnya agar masuk hitungan.',act:"go('catatan')"});
+  if(mm.length)out.push({id:'catatan-'+mm.map(x=>x.per).join('-')+'-'+mm.length,icon:'📝',title:mm.length+' payroll belum selaras dengan Catatan',sub:'Total Catatan berbeda dari payroll tersimpan. Ketuk untuk melihat Report Catatan, lalu Ubah payrollnya agar selaras.',act:"go('catatan')"});
 }catch(e){}return out}
 function notifReadSet(){try{return new Set(JSON.parse(localStorage.getItem('notifRead')||'[]'))}catch(e){return new Set()}}
 function updateNotifBadge(){try{const list=buildNotifs();const read=notifReadSet();const n=list.filter(x=>!read.has(x.id)).length;const b=$('notifBadge');if(b){b.style.display=n?'flex':'none';b.textContent=n>9?'9+':n}
@@ -1518,7 +1518,7 @@ async function askNotifPerm(){try{if(!('Notification' in window))return toast('P
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
 /* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
-const APP_VERSION='1.3.3';const APP_BUILD='1 Januari 2027';
+const APP_VERSION='1.3.4';const APP_BUILD='1 Januari 2027';
 let _latestInfo=null;
 function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -1537,6 +1537,7 @@ function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestI
   <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
   <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
   <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
+  <div class="chg"><div class="cv">Versi 1.3.4</div><div class="cd">1 Januari 2027</div><ul><li><b>Catatan dan payroll kini sinkron dua arah</b>: menambah, mengubah, atau menghapus catatan di Catatan karyawan langsung memperbarui payroll periode itu (kasbon tambahan, mines, total, sisa, diterima, dan rantai kasbon periode berikut) — tidak perlu lagi membuka Ubah payroll. Sebaliknya, edit/hapus catatan di payroll ikut mengubah/menghapus Catatan karyawan setelah Simpan payroll.</li><li>Report Catatan tidak lagi menampilkan baris dobel (catatan karyawan + baris payroll untuk periode yang sama).</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.3</div><div class="cd">1 Januari 2027</div><ul><li><b>Edit catatan sekarang jelas di payroll</b>: di Input payroll baru maupun Ubah payroll, daftar catatan kasbon/mines periode itu tampil langsung di bawah kartu karyawan dan bisa diubah, ditambah, atau dihapus di situ — tersimpan bersama payroll. Modal detail baca-saja yang sempit dihapus.</li><li>Tampilan daftar catatan dirapikan: label dan nominal tidak lagi terpotong atau turun per huruf.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.2</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini memakai <b>parameter payroll per periode</b> yang sudah ada: pilih periodenya, kebutuhan kas per kloter = total diterima periode itu, lengkap dengan rincian gaji, kasbon, potongan, sisa, dan mines. Yang belum ada payrollnya tampil sebagai estimasi terpisah.</li><li><b>Catatan bisa diedit langsung di payroll</b>: saat Ubah payroll, catatan kasbon/mines periode itu bisa diubah, ditambah, atau dihapus di layar payroll yang sama — tersimpan bersama payroll dan Catatan karyawan ikut berubah, tanpa perlu membuka Catatan karyawan terpisah.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.1</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini hanya ada di bagian <b>Payroll</b>, lewat tombol khusus "🧪 Simulasi Sesi Gajian" — untuk test kloter sebelum diterbitkan.</li><li>Kolom sesi di form data karyawan dan menu Simulasi di Lainnya dihapus. Penugasan sesi yang sudah diatur tetap tersimpan dan diatur dari Kelola sesi di dalam simulasi.</li><li>Tetap simulasi saja: tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li></ul></div>
@@ -1713,17 +1714,37 @@ function showAbsDetail(aid){const r=db.performanceHistory.find(x=>x.id===aid);if
   <div class="rrow"><span>Jenis</span><b>${ABS_LABEL[r.status]||r.status}</b></div>
   <div class="rrow"><span>Keterangan</span><b style="text-align:right;max-width:62%;white-space:normal;word-break:break-word">${esc(r.note||'-')}</b></div>`;
   $('infoModal').classList.add('on')}
+/* Sinkron dua arah Catatan <-> payroll (v1.3.4): mengubah/menambah/menghapus
+   catatan di Catatan karyawan langsung menghitung ulang payroll periode itu
+   (kasbon tambahan/mines dari total Catatan) + rantai kasbon periode berikut.
+   Custom diterima (termasuk Rp 0) dan Sudah diterima dipertahankan oleh
+   recalcKasbonChain. Periode terkunci sudah ditolak guardPeriod sebelum ini. */
+function syncPayrollFromCatatan(empId,pers){
+  const upd=[];
+  [...new Set((pers||[]).filter(Boolean))].forEach(per=>{
+    const pay=db.payrolls.find(x=>x.employeeId===empId&&x.period===per);if(!pay)return;
+    const cs=catatanSums(empId,per);
+    const before={k:Number(pay.kasbonNew)||0,m:Number(pay.mines)||0,rcv:Number(pay.received)||0};
+    pay.kasbonNew=cs.kSum;pay.mines=cs.mSum;
+    upd.push({per,pay,before});
+  });
+  if(upd.length)recalcKasbonChain(empId);
+  return upd;
+}
+function syncToastText(upd){
+  return upd.map(u=>'payroll '+formatMonthYear(u.per)+' ikut diperbarui: kasbon tambahan '+rupiah(u.before.k)+' → '+rupiah(u.pay.kasbonNew)+' · mines '+rupiah(u.before.m)+' → '+rupiah(u.pay.mines)+' · diterima '+rupiah(u.pay.received)).join('; ');
+}
 function saveNote(empId,type){const nid=$('nId')?.value;const date=$('nDate').value,amt=raw($('nAmount').value),note=$('nNote').value.trim();
   if(!date||!amt){toast('Tanggal & nominal wajib diisi.','warn');return}
   if(!guardPeriod(date.slice(0,7)))return;
   let _oldPer=null;
   if(nid){const n=db.dailyNotes.find(x=>x.id===nid);if(n){_oldPer=String(n.date).slice(0,7);if(!guardPeriod(_oldPer))return;Object.assign(n,{date,type,amount:amt,note})}}
   else{db.dailyNotes.push({id:crypto.randomUUID(),employeeId:empId,date,type,amount:amt,note,createdAt:new Date().toISOString()})}
-  saveDB();openEmpDetail(empId,'catatan');
-  const _per=date.slice(0,7);const _hasPay=db.payrolls.some(x=>x.employeeId===empId&&x.period===_per)||(_oldPer&&_oldPer!==_per&&db.payrolls.some(x=>x.employeeId===empId&&x.period===_oldPer));
-  if(_hasPay)toast('Catatan tersimpan, tetapi payroll '+formatMonthYear(_per)+' karyawan ini sudah terinput — buka Ubah payrollnya agar catatan ini masuk hitungan.','warn');
+  const _upd=syncPayrollFromCatatan(empId,[date.slice(0,7),_oldPer]);
+  saveDB();openEmpDetail(empId,'catatan');renderBeranda();
+  if(_upd.length)toast('Catatan tersimpan & '+syncToastText(_upd)+'.');
   else toast(nid?'Catatan berhasil diperbarui.':'Catatan berhasil ditambahkan.')}
-function deleteNote(id,empId){const n=db.dailyNotes.find(x=>x.id===id);if(!n)return;if(!guardPeriod(String(n.date).slice(0,7)))return;db.dailyNotes=db.dailyNotes.filter(x=>x.id!==id);saveDB();openEmpDetail(empId,'catatan');const _per=String(n.date).slice(0,7);if(db.payrolls.some(x=>x.employeeId===empId&&x.period===_per))toast('Catatan dihapus, tetapi payroll '+formatMonthYear(_per)+' karyawan ini sudah terinput — buka Ubah payrollnya agar hitungannya selaras.','warn');else toast('Catatan telah dihapus.')}
+function deleteNote(id,empId){const n=db.dailyNotes.find(x=>x.id===id);if(!n)return;const _per=String(n.date).slice(0,7);if(!guardPeriod(_per))return;db.dailyNotes=db.dailyNotes.filter(x=>x.id!==id);const _upd=syncPayrollFromCatatan(empId,[_per]);saveDB();openEmpDetail(empId,'catatan');renderBeranda();if(_upd.length)toast('Catatan dihapus & '+syncToastText(_upd)+'.');else toast('Catatan telah dihapus.')}
 function saveAbs(empId){const aid=$('aId')?.value;const date=$('aDate').value,status=$('aStatus').value,note=$('aNote').value.trim();
   if(!date){toast('Tanggal wajib diisi.','warn');return}
   if(aid){const r=db.performanceHistory.find(x=>x.id===aid);if(r)Object.assign(r,{date,status,note});toast('Absensi berhasil diperbarui.')}
@@ -1998,7 +2019,8 @@ function openEmpDetail(id,tab){tab=tab||'profil';const e=db.employees.find(x=>x.
     <button class="btn dgr sm" style="flex:1" onclick="deleteEmployee('${id}')">🗑 Hapus</button>
   </div>`;
   }else if(tab==='catatan'){
-    body=`<div style="font-weight:800;margin:2px 0 10px">📝 Catatan kasbon / mines</div>
+    body=`<div style="font-weight:800;margin:2px 0 6px">📝 Catatan kasbon / mines</div>
+  <div style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45">Menambah, mengubah, atau menghapus catatan periode yang payrollnya sudah terinput akan <b>langsung memperbarui payroll periode itu</b> (kasbon tambahan, mines, sisa, diterima). Sebaliknya, edit catatan di payroll ikut mengubah daftar ini setelah Simpan payroll.</div>
   <div style="display:flex;gap:8px;margin-bottom:8px">
     <input type="date" class="inp" id="nDate" value="${new Date().toISOString().slice(0,10)}" style="flex:1;min-width:0">
     <select class="inp" id="nType" style="flex:1;min-width:0"><option value="kasbon">Kasbon</option><option value="minus">Mines</option></select>
@@ -2092,6 +2114,7 @@ function renderWizard(){const cm=currentMonth();
       <div class="rrow"><span>Total potongan</span><b class="num" style="color:var(--red)">− ${rupiah(c.total)}</b></div>
       <div class="rrow"><span>Kasbon / Mines / Absen</span><b class="num">${rupiah(c.kasbon)} / ${rupiah(c.mines)} / ${rupiah(c.absen)}</b></div>
       ${wiz.notes?`<div class="rrow"><span>Catatan periode ini</span><b class="num">kasbon ${rupiah(wizNoteSums().kSum)} · mines ${rupiah(wizNoteSums().mSum)}</b></div>`:''}
+      ${wiz.notes&&wiz.notesOrig&&(wizNoteSums().kSum!==wiz.notesOrig.kSum||wizNoteSums().mSum!==wiz.notesOrig.mSum)?`<div class="notice2 warn" style="margin-top:10px">⚠ Catatan diubah di payroll ini (kasbon ${rupiah(wiz.notesOrig.kSum)} → ${rupiah(wizNoteSums().kSum)} · mines ${rupiah(wiz.notesOrig.mSum)} → ${rupiah(wizNoteSums().mSum)}). Menekan <b>Simpan payroll</b> ikut mengubah/menghapus catatan di Catatan karyawan.</div>`:''}
       <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
       <div class="rtotal"><span style="font-weight:800">${(c.hasCustomRecv||c.receivedCustom>0)?'Gaji diterima (custom)':'Gaji diterima'}</span><b class="num">${rupiah(c.received)}</b></div>
       ${_rf?`<div style="margin-top:10px;background:#dcfce7;color:#166534;font-weight:700;font-size:13px;text-align:center;border-radius:10px;padding:9px 12px">✓ Gaji sudah diterima</div>`:``}
@@ -2180,7 +2203,7 @@ function wizNotesHTML(per){
     <input class="inp wnnote" value="${esc(x.note||'')}" placeholder="Keterangan catatan" oninput="wizNoteField(${i},'note',this.value)" aria-label="Keterangan catatan"></div></div>`).join('');
   return `<div class="wcatcard" id="wCatatanCard">
   <div class="wcathead"><span style="font-size:19px">📝</span><span class="wt">Catatan ${esc(formatMonthYear(per))}</span></div>
-  <div class="wcatsub">${locked?'🔒 Periode ini terkunci — catatan hanya bisa dilihat.':'<b>Edit langsung di sini</b> — ubah tanggal, nominal, atau keterangan, tambah, atau hapus. Tersimpan bersama payroll saat tombol Simpan ditekan; Catatan karyawan ikut berubah. Batal tanpa simpan tidak mengubah catatan.'}</div>
+  <div class="wcatsub">${locked?'🔒 Periode ini terkunci — catatan hanya bisa dilihat.':'<b>Edit langsung di sini</b> — ubah tanggal, nominal, atau keterangan, tambah, atau hapus. <b>Perubahan catatan tersimpan bersama Simpan payroll</b> — ubah/hapus di sini ikut mengubah/menghapus Catatan karyawan setelah payroll disimpan. Batal tanpa simpan tidak mengubah catatan.'}</div>
   <div class="wcattot"><span>Kasbon (${kn}) · ${rupiah(sums.kSum)}</span><span>Mines (${mn}) · ${rupiah(sums.mSum)}</span></div>
   <div id="wCatatanEditNotice"></div>
   ${rows||'<div style="color:var(--muted);font-size:13px;margin-bottom:10px">Belum ada catatan kasbon/mines pada periode ini.</div>'}
@@ -2554,7 +2577,7 @@ function openRaSheet(id){const r=id?db.rewardAudits.find(x=>x.id===id):null;
 function allNotes(){const out=[];const labels=ABS_LABEL;
   db.dailyNotes.forEach(n=>{const e=db.employees.find(x=>x.id===n.employeeId);out.push({id:n.id,date:String(n.date||''),name:e?.name||'(terhapus)',type:n.type==='kasbon'?'Kasbon':'Mines',cls:n.type==='kasbon'?'badge wait':'badge red',desc:n.note||'-',amt:n.amount||0,sk:String(n.date||'')})});
   db.performanceHistory.forEach(r=>{const e=db.employees.find(x=>x.id===r.employeeId);out.push({id:r.id,date:String(r.date||''),name:e?.name||'(terhapus)',type:'Absensi: '+(labels[r.status]||r.status||'-'),cls:ABS_CLS[r.status]||'badge ok',desc:r.note||'-',amt:0,sk:String(r.date||'')})});
-  db.payrolls.forEach(p=>{const per=String(p.period||'');if(p.kasbonNew>0)out.push({id:p.id+'k',date:per+'-01',name:p.name||'-',type:'Kasbon',cls:'badge wait',desc:'Kasbon tambahan '+formatMonthYear(per),amt:p.kasbonNew,sk:per+'-01'});if(p.mines>0)out.push({id:p.id+'m',date:per+'-01',name:p.name||'-',type:'Mines',cls:'badge red',desc:'Mines '+formatMonthYear(per),amt:p.mines,sk:per+'-01'})});
+  db.payrolls.forEach(p=>{const per=String(p.period||'');const _hasK=db.dailyNotes.some(n=>n.employeeId===p.employeeId&&n.type==='kasbon'&&String(n.date).slice(0,7)===per);const _hasM=db.dailyNotes.some(n=>n.employeeId===p.employeeId&&n.type==='minus'&&String(n.date).slice(0,7)===per);if(p.kasbonNew>0&&!_hasK)out.push({id:p.id+'k',date:per+'-01',name:p.name||'-',type:'Kasbon',cls:'badge wait',desc:'Kasbon tambahan '+formatMonthYear(per),amt:p.kasbonNew,sk:per+'-01'});if(p.mines>0&&!_hasM)out.push({id:p.id+'m',date:per+'-01',name:p.name||'-',type:'Mines',cls:'badge red',desc:'Mines '+formatMonthYear(per),amt:p.mines,sk:per+'-01'})});
   return out.sort((a,b)=>String(b.sk).localeCompare(String(a.sk))||String(a.name).localeCompare(String(b.name),'id'))}
 
 function renderCatatan(){

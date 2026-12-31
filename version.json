@@ -1,6 +1,6 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "build": "2027-01-01",
   "apk": "Payroll-SPBU-34-17603.apk",
-  "notes": "Edit catatan kasbon/mines kini tampil langsung di Input payroll baru dan Ubah payroll (di bawah kartu karyawan), bisa diubah/ditambah/dihapus di situ dan tersimpan bersama payroll. Modal detail catatan yang sempit dihapus, tampilan daftar catatan dirapikan."
+  "notes": "Catatan dan payroll sinkron dua arah: ubah/tambah/hapus catatan di Catatan karyawan langsung memperbarui payroll periode itu dan rantai kasbon berikutnya; edit/hapus catatan di payroll ikut mengubah Catatan karyawan setelah Simpan payroll. Report Catatan tidak lagi dobel."
 }
