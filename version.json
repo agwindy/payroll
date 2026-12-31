@@ -1,6 +1,6 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.2",
   "build": "2027-01-01",
   "apk": "Payroll-SPBU-34-17603.apk",
-  "notes": "Simulasi Sesi Gajian kini hanya di bagian Payroll lewat tombol khusus (untuk test kloter sebelum diterbitkan); kolom sesi di data karyawan dihapus, penugasan sesi yang sudah ada tetap tersimpan."
+  "notes": "Simulasi Sesi Gajian kini memakai parameter payroll per periode yang sudah ada (kebutuhan kas = total diterima periode itu). Catatan kasbon/mines bisa diedit langsung saat Ubah payroll, tersimpan bersama payroll tanpa membuka Catatan karyawan terpisah."
 }

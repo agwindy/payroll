@@ -701,7 +701,21 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 .simtools{display:flex;gap:6px;margin-left:auto}
 .simtools .iconbtn{width:40px;height:40px;min-height:40px;font-size:15px}
 .simgrand{border:2px solid var(--green)}
-@media(max-width:420px){.simtot{grid-template-columns:1fr 1fr}.simrow select.inp{width:146px}}
+.simparams{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.simparams .pr{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;min-width:0}
+.simparams .pr span{color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.simparams .pr b{white-space:nowrap}
+.simper{margin-bottom:12px}
+.wnote{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
+.wnote .wntop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.wnote .wnbadge{font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.wnote .wnbadge.k{background:var(--amber-bg);color:var(--amber)}
+.wnote .wnbadge.m{background:#fee2e2;color:#b91c1c}
+html[data-theme="dark"] .wnote .wnbadge.m{background:#450a0a;color:#fca5a5}
+.wnote .wngrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wnote .inp{min-height:42px;font-size:13.5px}
+.wnote .wnnote{grid-column:1/-1}
+@media(max-width:420px){.simtot{grid-template-columns:1fr 1fr}.simrow select.inp{width:146px}.simparams{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -890,6 +904,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
   <section class="screen" id="s-simulasi">
     <div class="backrow"><button class="iconbtn" onclick="go('payroll')">←</button><div><div class="ttl">Simulasi Sesi Gajian</div><div class="sub">Siapa gajian duluan, berapa kas per kloter</div></div></div>
     <div class="simnote">🧮 <b>Simulasi saja.</b> Pengaturan sesi dan hitungan di halaman ini <b>tidak masuk Laporan Gaji bulanan</b> dan tidak mengubah payroll. Urutan sesi = urutan gajian.</div>
+    <div class="field simper"><label>Periode payroll (parameter simulasi)</label><div id="simPeriodWrap"></div></div>
     <div class="chips simchips" id="simChips"></div>
     <div id="simBody"></div>
     <button class="btn pri" style="margin-top:14px" onclick="go('sesikelola')">⚙️ Kelola sesi & orangnya</button>
@@ -1218,7 +1233,7 @@ function renderAll(){renderScreen(curTab)}
    Data: db.simSessions [{id,name}] (urutan array = urutan gajian),
    karyawan: e.simSessionId (kosong = belum diatur). Backup lama tanpa
    field ini tetap kompatibel (default Shift 1/Shift 2, semua belum diatur). */
-let simFilter='';
+let simFilter='';let simPeriod='';
 function getSimSessions(){
   const list=Array.isArray(db.simSessions)?db.simSessions.filter(x=>x&&x.id):[];
   if(!list.length)return[{id:'sesi-1',name:'Shift 1'},{id:'sesi-2',name:'Shift 2'}];
@@ -1230,46 +1245,64 @@ function simMembers(sid,includeNonaktif){
   return (db.employees||[]).filter(e=>(includeNonaktif||e.status!=='Nonaktif')&&(sid==='__none'?!simSessionOf(e):e.simSessionId===sid))
     .sort((a,b)=>a.name.localeCompare(b.name,'id'));
 }
-function simPayrollOf(empId){
-  const per=currentMonth();
-  return (db.payrolls||[]).find(p=>p.employeeId===empId&&p.period===per)||null;
+function simPeriodList(){const ps=periods();const cm=currentMonth();return ps.includes(cm)?ps:[cm,...ps]}
+function simResolvePeriod(){const ps=periods();if(simPeriod&&simPeriodList().includes(simPeriod))return simPeriod;simPeriod=ps[0]||currentMonth();return simPeriod}
+function setSimPeriod(v){simPeriod=v;renderSimulasi()}
+function simPayrollOf(empId,per){
+  return (db.payrolls||[]).find(p=>p.employeeId===empId&&p.period===(per||simResolvePeriod()))||null;
 }
-function simTotals(members){
-  let gaji=0,diterima=0,sudah=0;
-  members.forEach(e=>{gaji+=effectiveSalary(e);const p=simPayrollOf(e.id);if(p){sudah++;diterima+=Number(p.received)||0}});
-  return{gaji,diterima,sudah,total:members.length};
+function simTotals(members,per){
+  per=per||simResolvePeriod();
+  const t={gaji:0,diterima:0,sudah:0,total:members.length,salarySnap:0,kasbonOld:0,kasbonNew:0,kasbon:0,kasbonCut:0,sisa:0,mines:0,absentCut:0,totalCut:0,belum:0,estimasiBelum:0};
+  members.forEach(e=>{t.gaji+=effectiveSalary(e);const p=simPayrollOf(e.id,per);
+    if(p){t.sudah++;t.diterima+=Number(p.received)||0;t.salarySnap+=Number(p.salary)||0;t.kasbonOld+=Number(p.kasbonOld)||0;t.kasbonNew+=Number(p.kasbonNew)||0;t.kasbon+=Number(p.kasbon)||0;t.kasbonCut+=Number(p.kasbonCut)||0;t.sisa+=Number(p.sisaKasbon)||0;t.mines+=Number(p.mines)||0;t.absentCut+=Number(p.absentCut)||0;t.totalCut+=Number(p.totalCut)||0}
+    else{t.belum++;t.estimasiBelum+=effectiveSalary(e)}});
+  t.hasPay=t.sudah>0;t.kebutuhan=t.hasPay?t.diterima:t.gaji;
+  return t;
 }
 function setSimFilter(v){simFilter=v;renderSimulasi()}
-function simPersonRow(e){
-  const p=simPayrollOf(e.id);
-  return `<div class="simrow"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position||'')}${e.status==='Training'?' · Training':''}</div></div><div class="amt num">${rupiah(effectiveSalary(e))}<div class="sb">${p?('diterima '+rupiah(Number(p.received)||0)):'belum diproses'}</div></div></div>`;
+function simPersonRow(e,per){
+  const p=simPayrollOf(e.id,per);
+  if(p)return `<div class="simrow"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position||'')}${p.isTraining?' · Training':''} · gaji ${rupiah(Number(p.salary)||0)} · potongan ${rupiah(Number(p.totalCut)||0)}</div></div><div class="amt num">${rupiah(Number(p.received)||0)}<div class="sb">diterima ${esc(formatMonthYear(per))}</div></div></div>`;
+  return `<div class="simrow"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position||'')}${e.status==='Training'?' · Training':''} · belum ada payroll periode ini</div></div><div class="amt num">${rupiah(effectiveSalary(e))}<div class="sb">estimasi gaji</div></div></div>`;
 }
-function simCardHTML(title,ord,members,kumulatif){
-  const t=simTotals(members);
+function simParamsHTML(t,per){
+  if(!t.hasPay)return `<div class="simparams"><div class="pr"><span>Parameter</span><b>Estimasi gaji pokok/training</b></div><div class="pr"><span>Payroll ${esc(formatMonthYear(per))}</span><b>belum ada</b></div></div>`;
+  const row=(l,v)=>`<div class="pr"><span>${l}</span><b class="num">${rupiah(v)}</b></div>`;
+  return `<div class="simparams">${row('Gaji pokok/training',t.salarySnap)}${row('Kasbon sebelumnya',t.kasbonOld)}${row('Penambahan kasbon',t.kasbonNew)}${row('Total kasbon',t.kasbon)}${row('Pot. kasbon',t.kasbonCut)}${row('Sisa kasbon',t.sisa)}${row('Mines',t.mines)}${row('Absen',t.absentCut)}${row('Total potongan',t.totalCut)}${row('Diterima',t.diterima)}${t.belum?`<div class="pr"><span>Belum ada payroll (${t.belum} orang)</span><b class="num">estimasi ${rupiah(t.estimasiBelum)}</b></div>`:''}</div>`;
+}
+function simCardHTML(title,ord,members,kumulatif,per){
+  per=per||simResolvePeriod();
+  const t=simTotals(members,per);
   return `<div class="card"><div class="simhead">${ord?`<span class="simord">Gajian ke-${ord}</span>`:''}<span class="simname">${esc(title)}</span><span class="simcount">${t.total} orang</span></div>
-  <div class="simtot"><div><div class="lb">Kebutuhan kas (gaji)</div><div class="vl num">${rupiah(t.gaji)}</div>${kumulatif!=null?`<div class="sb">Kumulatif s.d. sesi ini ${rupiah(kumulatif)}</div>`:''}</div>
-  <div><div class="lb">Diterima ${esc(formatMonthYear(currentMonth()))}</div><div class="vl num">${rupiah(t.diterima)}</div><div class="sb">${t.sudah} dari ${t.total} sudah diproses</div></div></div>
-  ${members.length?members.map(simPersonRow).join(''):'<div style="color:var(--muted);font-size:13px;padding-top:10px">Belum ada orang di sesi ini. Isi lewat Kelola sesi.</div>'}</div>`;
+  <div class="simtot"><div><div class="lb">Kebutuhan kas ${t.hasPay?'(total diterima)':'(estimasi gaji)'}</div><div class="vl num">${rupiah(t.kebutuhan)}</div>${kumulatif!=null?`<div class="sb">Kumulatif s.d. sesi ini ${rupiah(kumulatif)}</div>`:''}</div>
+  <div><div class="lb">Diterima ${esc(formatMonthYear(per))}</div><div class="vl num">${rupiah(t.diterima)}</div><div class="sb">${t.sudah} dari ${t.total} sudah ada payroll${t.belum?` · ${t.belum} belum (estimasi ${rupiah(t.estimasiBelum)}, tidak masuk total diterima)`:''}</div></div></div>
+  ${simParamsHTML(t,per)}
+  ${members.length?members.map(e=>simPersonRow(e,per)).join(''):'<div style="color:var(--muted);font-size:13px;padding-top:10px">Belum ada orang di sesi ini. Isi lewat Kelola sesi.</div>'}</div>`;
 }
 function renderSimulasi(){
   const sessions=getSimSessions();
+  const per=simResolvePeriod();
   if(simFilter&&simFilter!=='__none'&&!sessions.some(x=>x.id===simFilter))simFilter='';
+  const pw=$('simPeriodWrap');
+  if(pw)pw.innerHTML=`<select class="inp" id="simPeriod" onchange="setSimPeriod(this.value)" style="font-weight:700">${simPeriodList().map(x=>`<option value="${x}" ${x===per?'selected':''}>${esc(formatMonthYear(x))}${(db.payrolls||[]).some(p=>p.period===x)?'':' (belum ada payroll)'}</option>`).join('')}</select>`;
   const chips=[{v:'',l:'Semua sesi'},...sessions.map(x=>({v:x.id,l:x.name})),{v:'__none',l:'Belum diatur'}];
   $('simChips').innerHTML=chipsHTML(chips,simFilter,'setSimFilter');
   let kumulatif=0,html='';
   sessions.forEach((x,i)=>{
     const members=simMembers(x.id);
-    kumulatif+=simTotals(members).gaji;
-    if(!simFilter||simFilter===x.id)html+=simCardHTML(x.name,i+1,members,kumulatif);
+    kumulatif+=simTotals(members,per).kebutuhan;
+    if(!simFilter||simFilter===x.id)html+=simCardHTML(x.name,i+1,members,kumulatif,per);
   });
   const none=simMembers('__none');
-  if(!simFilter||simFilter==='__none')html+=simCardHTML('Belum diatur',0,none,null);
+  if(!simFilter||simFilter==='__none')html+=simCardHTML('Belum diatur',0,none,null,per);
   if(!simFilter){
     const all=[...sessions.flatMap(x=>simMembers(x.id)),...none];
-    const t=simTotals(all);
+    const t=simTotals(all,per);
     html+=`<div class="card simgrand"><div class="simhead"><span class="simname">Total semua sesi</span><span class="simcount">${t.total} orang</span></div>
-    <div class="simtot"><div><div class="lb">Total kebutuhan kas</div><div class="vl num">${rupiah(t.gaji)}</div></div>
-    <div><div class="lb">Total diterima ${esc(formatMonthYear(currentMonth()))}</div><div class="vl num">${rupiah(t.diterima)}</div><div class="sb">${t.sudah} dari ${t.total} sudah diproses</div></div></div></div>`;
+    <div class="simtot"><div><div class="lb">Total kebutuhan kas ${t.hasPay?'(total diterima)':'(estimasi gaji)'}</div><div class="vl num">${rupiah(t.kebutuhan)}</div></div>
+    <div><div class="lb">Total diterima ${esc(formatMonthYear(per))}</div><div class="vl num">${rupiah(t.diterima)}</div><div class="sb">${t.sudah} dari ${t.total} sudah ada payroll</div></div></div>
+    ${simParamsHTML(t,per)}</div>`;
   }
   $('simBody').innerHTML=html;
 }
@@ -1470,7 +1503,7 @@ async function askNotifPerm(){try{if(!('Notification' in window))return toast('P
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
 /* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
-const APP_VERSION='1.3.1';const APP_BUILD='1 Januari 2027';
+const APP_VERSION='1.3.2';const APP_BUILD='1 Januari 2027';
 let _latestInfo=null;
 function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -1489,6 +1522,7 @@ function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestI
   <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
   <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
   <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
+  <div class="chg"><div class="cv">Versi 1.3.2</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini memakai <b>parameter payroll per periode</b> yang sudah ada: pilih periodenya, kebutuhan kas per kloter = total diterima periode itu, lengkap dengan rincian gaji, kasbon, potongan, sisa, dan mines. Yang belum ada payrollnya tampil sebagai estimasi terpisah.</li><li><b>Catatan bisa diedit langsung di payroll</b>: saat Ubah payroll, catatan kasbon/mines periode itu bisa diubah, ditambah, atau dihapus di layar payroll yang sama — tersimpan bersama payroll dan Catatan karyawan ikut berubah, tanpa perlu membuka Catatan karyawan terpisah.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.1</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini hanya ada di bagian <b>Payroll</b>, lewat tombol khusus "🧪 Simulasi Sesi Gajian" — untuk test kloter sebelum diterbitkan.</li><li>Kolom sesi di form data karyawan dan menu Simulasi di Lainnya dihapus. Penugasan sesi yang sudah diatur tetap tersimpan dan diatur dari Kelola sesi di dalam simulasi.</li><li>Tetap simulasi saja: tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.0</div><div class="cd">1 Januari 2027</div><ul><li>Fitur baru <b>Simulasi Sesi Gajian</b>: buat sesi/kloter sendiri (nama bebas, urutan bisa diatur), tentukan siapa saja orangnya dan siapa gajian duluan, lalu lihat kebutuhan kas per kloter.</li><li>Simulasi saja: pengaturan sesi tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li><li>Data karyawan kini punya <b>tanggal mulai kerja</b> dengan keterangan <b>masa kerja</b> otomatis (mis. "Masa kerja 2 tahun 3 bulan") di kartu dan profil karyawan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.2</div><div class="cd">18 Desember 2026</div><ul><li>Menu periode di Beranda diperbaiki: pilihan periode kini tampil utuh di bawah tombolnya, tidak lagi bergeser atau terpotong.</li><li>Animasi perpindahan halaman dibuat lebih ringan dan smooth, dengan umpan balik ketuk yang cepat.</li></ul></div>
@@ -1995,7 +2029,7 @@ function renderWizard(){const cm=currentMonth();
     const cm2=wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||currentMonth()):currentMonth();/* edit: periode lama dipertahankan */
     const prevP=db.payrolls.filter(p=>p.employeeId===e.id&&p.period<cm2).sort((a,b)=>b.period.localeCompare(a.period))[0];
     const carry=prevP?(Number(prevP.sisaKasbon)||0):0;
-    const _cs=catatanSums(e.id,cm2);const _kn=_cs.kn,_mn=_cs.mn;const _kSum=_cs.kSum,_mSum=_cs.mSum;const _oldR=wiz.editId?db.payrolls.find(x=>x.id===wiz.editId):null;
+    if(wiz.editId&&!wiz.notes)wizNotesInit(e.id,cm2);const _cs=catatanSums(e.id,cm2);const _kn=_cs.kn,_mn=_cs.mn;const _staged=wiz.editId&&wiz.notes?wizNoteSums():null;const _kSum=_staged?_staged.kSum:_cs.kSum,_mSum=_staged?_staged.mSum:_cs.mSum;const _oldR=wiz.editId?db.payrolls.find(x=>x.id===wiz.editId):null;
     const _legacyK=!!(_oldR&&_oldR.kasbonNew===undefined);const _oldKNew=_oldR?(_legacyK?Math.max(0,(Number(_oldR.kasbon)||0)-(prevP?carry:(Number(_oldR.kasbonOld)||0))):(Number(_oldR.kasbonNew)||0)):null;
     const _kBeda=!!(_oldR&&_kSum!==_oldKNew);const _mBeda=!!(_oldR&&_mSum!==(Number(_oldR.mines)||0));const _cr=wiz.snap?(wiz.snap.receivedCustom||0):(_oldR?.receivedCustom||0);const _crOn=wiz.snap?!!(wiz.snap.hasCustomRecv||(wiz.snap.receivedCustom||0)>0):!!(_oldR?.hasCustomRecv||(_oldR?.receivedCustom||0)>0);const _rf2=wiz.snap?!!wiz.snap.receivedFlag:!!(_oldR?.receivedFlag);
     $('wizBody').innerHTML=`
@@ -2004,8 +2038,8 @@ function renderWizard(){const cm=currentMonth();
     ${carry>0?`<div class="notice2 info">Kasbon diteruskan dari ${formatMonthYear(prevP.period)}: <b>${rupiah(carry)}</b></div>`:''}
     ${(_kSum>0||_mSum>0)?`<div class="notice2 info" style="cursor:pointer" onclick="wizNoteDetail('${e.id}','${cm2}')">📝 Terintegrasi dari Catatan karyawan (${formatMonthYear(cm2)}): ${_kn.length} kasbon <b>${rupiah(_kSum)}</b>${_mSum>0?` · ${_mn.length} mines <b>${rupiah(_mSum)}</b>`:''} — nominal sudah diisi otomatis. <u>Ketuk untuk detail</u></div>`:''}
     ${_kBeda&&!_legacyK?`<div class="notice2 warn">⚠ Catatan kasbon ${formatMonthYear(cm2)} berubah sejak payroll ini disimpan: kasbon tambahan ${rupiah(_oldKNew)} → ${rupiah(_kSum)} (total Catatan terkini). Angka di bawah sudah memakai total terkini — periksa potongan kasbon sebelum simpan.</div>`:''}
-    ${_kBeda&&_legacyK?`<div class="notice2 warn" id="wKasbonSyncNotice">⚠ Total Catatan kasbon ${formatMonthYear(cm2)} sekarang ${rupiah(_kSum)}, payroll tersimpan memakai ${rupiah(_oldKNew)}.<button type="button" class="btn sec sm" style="margin-top:8px;width:100%" onclick="syncKasbonCatatan(${_kSum})">Pakai total Catatan kasbon</button></div>`:''}
-    ${_mBeda?`<div class="notice2 warn" id="wMinesSyncNotice">⚠ Total Catatan mines ${formatMonthYear(cm2)} sekarang ${rupiah(_mSum)}, kolom Mines di bawah masih ${rupiah(Number(_oldR.mines)||0)}.<button type="button" class="btn sec sm" style="margin-top:8px;width:100%" onclick="syncMinesCatatan(${_mSum})">Pakai total Catatan mines</button></div>`:''}
+    ${_kBeda&&_legacyK&&!wiz.notes?`<div class="notice2 warn" id="wKasbonSyncNotice">⚠ Total Catatan kasbon ${formatMonthYear(cm2)} sekarang ${rupiah(_kSum)}, payroll tersimpan memakai ${rupiah(_oldKNew)}.<button type="button" class="btn sec sm" style="margin-top:8px;width:100%" onclick="syncKasbonCatatan(${_kSum})">Pakai total Catatan kasbon</button></div>`:''}
+    ${_mBeda&&!wiz.notes?`<div class="notice2 warn" id="wMinesSyncNotice">⚠ Total Catatan mines ${formatMonthYear(cm2)} sekarang ${rupiah(_mSum)}, kolom Mines di bawah masih ${rupiah(Number(_oldR.mines)||0)}.<button type="button" class="btn sec sm" style="margin-top:8px;width:100%" onclick="syncMinesCatatan(${_mSum})">Pakai total Catatan mines</button></div>`:''}
     <div class="card" style="box-shadow:none;margin-bottom:12px;display:flex;align-items:center;gap:14px">
       <div class="avt" style="width:58px;height:58px;min-width:58px;font-size:22px;${e.photo?'cursor:zoom-in':''}" ${e.photo?`onclick="event.stopPropagation();openPhotoBig('${e.photo}')"`:''}>${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
       <div style="min-width:0;flex:1">
@@ -2020,6 +2054,7 @@ function renderWizard(){const cm=currentMonth();
     <div class="field"><label>Total kasbon <span style="color:var(--muted);font-weight:600">(terakumulasi otomatis)</span></label><input class="inp money" id="wKasbonTotal" inputmode="numeric" readonly style="opacity:.75;font-weight:800" tabindex="-1"></div>
     <div class="field"><label>Potongan kasbon</label><input class="inp money" id="wKasbonCut" inputmode="numeric" placeholder="Rp 0" oninput="wizCalcBox()"></div>
     <div class="field"><label>Mines ${_mSum>0?`<span style="color:var(--green-d);font-weight:600">(${_mn.length} catatan)</span>`:''}</label><input class="inp money" id="wMines" inputmode="numeric" value="${_mSum>0?rupiah(_mSum):''}" placeholder="Rp 0" oninput="wizCalcBox()"></div>
+    <div id="wNotesWrap">${wizNotesHTML(cm2)}</div>
     <div class="field"><label>Absen</label>
       <div class="step"><span class="sl">Izin</span><div class="stepper"><button onclick="wizAbs('izin',-1)">−</button><b id="wIzin">${wiz.abs.izin}</b><button onclick="wizAbs('izin',1)">＋</button></div></div>
       <div class="step"><span class="sl">Sakit</span><div class="stepper"><button onclick="wizAbs('sakit',-1)">−</button><b id="wSakit">${wiz.abs.sakit}</b><button onclick="wizAbs('sakit',1)">＋</button></div></div>
@@ -2031,7 +2066,7 @@ function renderWizard(){const cm=currentMonth();
     <div id="wReceivedFlagNote" style="background:#dcfce7;color:#166534;font-weight:700;font-size:12.5px;border-radius:10px;padding:8px 12px;margin-bottom:10px;${_rf2?'':'display:none'}">✓ Keterangan "Sudah diterima" akan tampil di Laporan Gaji, Riwayat, dan Slip.</div>
     <div id="wizCalc"></div>
     <div class="sticky-act"><div style="display:flex;gap:10px"><button class="btn sec" onclick="wiz.step=1;renderWizard()">← Kembali</button><button class="btn pri" onclick="wizToStep3()">Lanjut</button></div></div>`;
-    wizCalcBox();
+    wizCalcBox();if(wiz.notes)wizNotesSyncFields();
   }else{const e=db.employees.find(x=>x.id===wiz.empId);const c=wiz.snap||wizCalc();const _per3=c.period||(wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||currentMonth()):currentMonth());const _rf=wiz.snap?!!c.receivedFlag:(wiz.editId?!!((db.payrolls.find(x=>x.id===wiz.editId)||{}).receivedFlag):false);
     $('wizBody').innerHTML=`
     <div class="card" style="box-shadow:none">
@@ -2041,6 +2076,7 @@ function renderWizard(){const cm=currentMonth();
       <div class="rrow"><span>Gaji pokok</span><b class="num">${rupiah(c.baseSalary||c.salary)}</b></div>${c.isTraining?`<div class="rrow"><span>Gaji training</span><b class="num">${rupiah(c.salary)}</b></div>`:''}
       <div class="rrow"><span>Total potongan</span><b class="num" style="color:var(--red)">− ${rupiah(c.total)}</b></div>
       <div class="rrow"><span>Kasbon / Mines / Absen</span><b class="num">${rupiah(c.kasbon)} / ${rupiah(c.mines)} / ${rupiah(c.absen)}</b></div>
+      ${wiz.editId&&wiz.notes?`<div class="rrow"><span>Catatan periode ini</span><b class="num">kasbon ${rupiah(wizNoteSums().kSum)} · mines ${rupiah(wizNoteSums().mSum)}</b></div>`:''}
       <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
       <div class="rtotal"><span style="font-weight:800">${(c.hasCustomRecv||c.receivedCustom>0)?'Gaji diterima (custom)':'Gaji diterima'}</span><b class="num">${rupiah(c.received)}</b></div>
       ${_rf?`<div style="margin-top:10px;background:#dcfce7;color:#166534;font-weight:700;font-size:13px;text-align:center;border-radius:10px;padding:9px 12px">✓ Gaji sudah diterima</div>`:``}
@@ -2063,7 +2099,7 @@ function wizPick(id){if(_suppressPick){_suppressPick=false;return}
   if(wiz.empId!==id&&db.payrolls.some(p=>p.employeeId===id&&p.period===currentMonth())){wiz.empId=id;renderWizard();toast('Payroll periode ini sudah terinput — tidak bisa dobel. Geser ke kiri untuk membatalkan.','warn');return}
   wiz.empId=id;renderWizard()}
 let _wizDrag=null;
-function wizBatal(){wiz.empId=null;wiz.editId=null;wiz.abs={izin:0,sakit:0,tk:0};wiz.snap=null;renderWizard();toast('Pemilihan karyawan dibatalkan.','warn')}
+function wizBatal(){wiz.empId=null;wiz.editId=null;wiz.abs={izin:0,sakit:0,tk:0};wiz.snap=null;wiz.notes=null;wiz.notesOrig=null;renderWizard();toast('Pemilihan karyawan dibatalkan.','warn')}
 function wizBatalPayroll(empId){const cm=currentMonth();const p=db.payrolls.find(x=>x.employeeId===empId&&x.period===cm);
   wiz.empId=null;wiz.editId=null;wiz.abs={izin:0,sakit:0,tk:0};wiz.snap=null;renderWizard();
   if(!p){toast('Payroll tidak ditemukan.','warn');return}
@@ -2106,6 +2142,57 @@ function wizCalcBox(){wizKasbonTotalBox();if(!$('wizCalc'))return;const c=wizCal
     <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
     <div class="rtotal"><span style="font-weight:800">${(c.hasCustomRecv||c.receivedCustom>0)?'Gaji diterima (custom)':'Gaji diterima'}</span><b class="num">${rupiah(c.received)}</b></div></div>`}
 function toggleCustomRecv(){const w=$('wCustomRecvWrap');if(w)w.style.display=$('wCustomRecv')?.checked?'':'none';wizCalcBox()}
+/* Catatan diedit langsung di Ubah payroll (v1.3.2): perubahan di-stage di
+   wiz.notes, baru ditulis ke db.dailyNotes saat Simpan payroll — batal
+   tanpa simpan tidak mengubah Catatan karyawan. */
+function wizNotesInit(empId,per){
+  const cs=catatanSums(empId,per);
+  wiz.notes=[...cs.kn,...cs.mn].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>({id:x.id,date:String(x.date||per+'-01'),type:x.type,amount:Number(x.amount)||0,note:x.note||'',createdAt:x.createdAt||''}));
+  wiz.notesOrig={kSum:cs.kSum,mSum:cs.mSum,ids:wiz.notes.map(x=>x.id)};
+}
+function wizNoteSums(){const list=wiz.notes||[];return{kSum:list.filter(x=>x.type==='kasbon').reduce((a,x)=>a+(Number(x.amount)||0),0),mSum:list.filter(x=>x.type==='minus').reduce((a,x)=>a+(Number(x.amount)||0),0)}}
+function wizNotesHTML(per){
+  if(!wiz.editId||!wiz.notes)return'';
+  const locked=isPeriodLocked(per);
+  const rows=wiz.notes.map((x,i)=>`<div class="wnote"><div class="wntop"><span class="wnbadge ${x.type==='kasbon'?'k':'m'}">${x.type==='kasbon'?'Kasbon':'Mines'}</span><span style="flex:1"></span>${locked?'':`<button type="button" class="mini" title="Hapus catatan ini" onclick="wizNoteDel(${i})">🗑</button>`}</div>
+    <div class="wngrid"><input type="date" class="inp" value="${esc(x.date)}" ${locked?'disabled':''} onchange="wizNoteField(${i},'date',this.value)" aria-label="Tanggal catatan">
+    <input class="inp money" inputmode="numeric" value="${x.amount?rupiah(x.amount):''}" placeholder="Rp 0" ${locked?'disabled':''} oninput="wizNoteField(${i},'amount',this.value)" aria-label="Nominal catatan">
+    <input class="inp wnnote" value="${esc(x.note||'')}" placeholder="Keterangan catatan" ${locked?'disabled':''} oninput="wizNoteField(${i},'note',this.value)" aria-label="Keterangan catatan"></div></div>`).join('');
+  return `<div class="field"><label>Catatan ${esc(formatMonthYear(per))} — edit langsung di payroll ini</label>
+  ${locked?'<div class="notice2 warn">🔒 Periode ini terkunci — catatan hanya bisa dilihat, tidak bisa diedit.</div>':''}
+  <div id="wCatatanEditNotice"></div>
+  ${rows||'<div style="color:var(--muted);font-size:13px;margin-bottom:10px">Belum ada catatan kasbon/mines pada periode ini.</div>'}
+  ${locked?'':`<div style="display:flex;gap:8px"><button type="button" class="btn sec sm" style="flex:1" onclick="wizNoteAdd('kasbon')">＋ Kasbon</button><button type="button" class="btn sec sm" style="flex:1" onclick="wizNoteAdd('minus')">＋ Mines</button></div>`}
+  <div style="color:var(--muted);font-size:12px;margin-top:8px">Perubahan catatan tersimpan bersama payroll saat tombol Simpan ditekan — Catatan karyawan ikut berubah, tidak perlu diubah terpisah. Batal tanpa simpan tidak mengubah catatan.</div></div>`;
+}
+function wizNotesSyncFields(){
+  if(!wiz.notes)return;
+  const s=wizNoteSums();
+  const kf=$('wKasbonNew');if(kf)kf.value=s.kSum?rupiah(s.kSum):'';
+  const mf=$('wMines');if(mf)mf.value=s.mSum?rupiah(s.mSum):'';
+  const n=$('wCatatanEditNotice');
+  if(n){const o=wiz.notesOrig||{kSum:0,mSum:0};
+    if(s.kSum!==o.kSum||s.mSum!==o.mSum){n.className='notice2 warn';n.innerHTML='⚠ Catatan diubah di payroll ini: kasbon tambahan '+rupiah(o.kSum)+' → <b>'+rupiah(s.kSum)+'</b> · mines '+rupiah(o.mSum)+' → <b>'+rupiah(s.mSum)+'</b>. Angka payroll di bawah sudah mengikuti — periksa potongan kasbon sebelum simpan.'}
+    else{n.className='';n.innerHTML=''}}
+  wizCalcBox();
+}
+function wizNoteField(i,field,val){if(!wiz.notes||!wiz.notes[i])return;wiz.notes[i][field]=field==='amount'?raw(val):val;if(field!=='note')wizNotesSyncFields()}
+function wizNoteAdd(type){if(!wiz.notes)wiz.notes=[];const per=$('wPeriod')?$('wPeriod').value:currentMonth();wiz.notes.push({id:crypto.randomUUID(),date:per+'-01',type,amount:0,note:'',createdAt:new Date().toISOString(),_new:true});const w=$('wNotesWrap');if(w)w.innerHTML=wizNotesHTML(per);wizNotesSyncFields()}
+function wizNoteDel(i){if(!wiz.notes)return;wiz.notes.splice(i,1);const per=$('wPeriod')?$('wPeriod').value:currentMonth();const w=$('wNotesWrap');if(w)w.innerHTML=wizNotesHTML(per);wizNotesSyncFields()}
+function wizNotesValidate(per){
+  if(!wiz.editId||!wiz.notes)return true;
+  for(const x of wiz.notes){
+    if(String(x.date).slice(0,7)!==per){toast('Tanggal catatan harus di periode '+formatMonthYear(per)+' agar masuk payroll ini.','warn');return false}
+    if(!(Number(x.amount)>0)){toast('Nominal catatan wajib lebih dari Rp 0 — isi atau hapus barisnya.','warn');return false}
+  }
+  return true;
+}
+function wizNotesApply(empId,per){
+  if(!wiz.editId||!wiz.notes)return;
+  const origIds=new Set((wiz.notesOrig&&wiz.notesOrig.ids)||[]);
+  db.dailyNotes=(db.dailyNotes||[]).filter(x=>!(origIds.has(x.id)&&x.employeeId===empId));
+  wiz.notes.forEach(x=>{const {_new,...rest}=x;db.dailyNotes.push({id:rest.id||crypto.randomUUID(),employeeId:empId,date:rest.date,type:rest.type,amount:Number(rest.amount)||0,note:rest.note||'',createdAt:rest.createdAt||new Date().toISOString()})});
+}
 function syncKasbonCatatan(v){const f=$('wKasbonNew');if(f)f.value=v?rupiah(v):'';const n=$('wKasbonSyncNotice');if(n){n.className='notice2 info';n.textContent='✓ Kasbon tambahan sudah disamakan dengan total Catatan: '+rupiah(v)+'. Periksa potongan kasbon sebelum simpan.'}wizCalcBox()}
 function syncMinesCatatan(v){const f=$('wMines');if(f)f.value=v?rupiah(v):'';const n=$('wMinesSyncNotice');if(n){n.className='notice2 info';n.textContent='✓ Mines sudah disamakan dengan total Catatan: '+rupiah(v)+'.'}wizCalcBox()}
 function toggleReceivedFlag(){const n=$('wReceivedFlagNote');if(n)n.style.display=$('wReceivedFlag')?.checked?'':'none'}
@@ -2135,9 +2222,9 @@ function renderHistory(){const list0=db.payrolls.slice().sort((a,b)=>b.period.lo
 function setHistFilter(v){histFilter=v;renderHistory()}
 function setHistPos(v){histPos=v;renderHistory()}
 function editPayroll(id){const p=db.payrolls.find(x=>x.id===id);if(!p)return;if(!guardPeriod(p.period))return;
-  wiz={step:2,empId:p.employeeId,editId:id,abs:{izin:p.izinCount||0,sakit:p.sakitCount||0,tk:p.tkCount||0}};
+  wiz={step:2,empId:p.employeeId,editId:id,abs:{izin:p.izinCount||0,sakit:p.sakitCount||0,tk:p.tkCount||0},notes:null,notesOrig:null};wizNotesInit(p.employeeId,p.period);
   go('payroll');
-  setTimeout(()=>{if($('wSalary')){const _pp=db.payrolls.filter(x=>x.employeeId===p.employeeId&&x.period<p.period).sort((a,b)=>b.period.localeCompare(a.period))[0];const _ko=_pp?(Number(_pp.sisaKasbon)||0):(p.kasbonOld!==undefined?p.kasbonOld:p.kasbon);$('wSalary').value=rupiah(p.salary);$('wKasbon').value=rupiah(_ko);$('wKasbon').readOnly=true;$('wKasbonNew').value=(()=>{const _v=p.kasbonNew===undefined?Math.max(0,(Number(p.kasbon)||0)-_ko):catatanSums(p.employeeId,p.period).kSum;return _v?rupiah(_v):''})();$('wKasbonCut').value=rupiah(p.kasbonCut);$('wMines').value=rupiah(p.mines);wizCalcBox()}},60)}
+  setTimeout(()=>{if($('wSalary')){const _pp=db.payrolls.filter(x=>x.employeeId===p.employeeId&&x.period<p.period).sort((a,b)=>b.period.localeCompare(a.period))[0];const _ko=_pp?(Number(_pp.sisaKasbon)||0):(p.kasbonOld!==undefined?p.kasbonOld:p.kasbon);$('wSalary').value=rupiah(p.salary);$('wKasbon').value=rupiah(_ko);$('wKasbon').readOnly=true;$('wKasbonNew').value=(()=>{const _v=wizNoteSums().kSum;return _v?rupiah(_v):''})();$('wKasbonCut').value=rupiah(p.kasbonCut);$('wMines').value=wizNoteSums().mSum?rupiah(wizNoteSums().mSum):'';wizCalcBox();wizNotesSyncFields()}},60)}
 </script>
 <script>
 /* ================= PENGELUARAN ================= */
@@ -3062,7 +3149,7 @@ function wizNoteDetail(empId,per){
     (mn.length?`<div class="sec-t" style="margin-top:8px">Mines (${mn.length})</div>`+mn.map(row).join(''):'')+
     `<div class="rtotal" style="margin-top:12px"><span style="font-weight:800">Total terintegrasi</span><b class="num">${rupiah(kn.reduce((s,n)=>s+(+n.amount||0),0)+mn.reduce((s,n)=>s+(+n.amount||0),0))}</b></div>`;
   $('infoModal').classList.add('on')}
-function wizToStep3(){if($('wSalary')){wiz.snap=wizCalc();wiz.snap.period=$('wPeriod').value;wiz.snap.kasbonOld=raw($('wKasbon').value);wiz.snap.kasbonNew=raw($('wKasbonNew').value)}
+function wizToStep3(){if(wiz.editId&&wiz.notes&&!wizNotesValidate($('wPeriod')?$('wPeriod').value:currentMonth()))return;if($('wSalary')){wiz.snap=wizCalc();wiz.snap.period=$('wPeriod').value;wiz.snap.kasbonOld=raw($('wKasbon').value);wiz.snap.kasbonNew=raw($('wKasbonNew').value)}
   wiz.step=3;renderWizard()}
 function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||s.period||currentMonth()):(s.period||currentMonth());if(!eid){toast('Pilih karyawan dulu.','warn');return}
   if(!guardPeriod(period))return;
@@ -3070,12 +3157,14 @@ function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=wiz
   if(!wiz.editId&&db.payrolls.some(p=>p.employeeId===eid&&p.period===period)){toast('Payroll periode ini sudah terinput — tidak bisa dobel.','err');return}
   const c={salary:s.salary||0,baseSalary:s.baseSalary||s.salary||0,trainingSalary:s.trainingSalary||0,isTraining:!!s.isTraining,kasbon:s.kasbon||0,cut:s.cut||0,mines:s.mines||0,absen:s.absen||0,absLabel:s.absLabel||'Tidak ada',sisa:s.sisa||0,total:s.total||0,received:s.received||0,receivedCustom:s.receivedCustom||0,hasCustomRecv:!!(s.hasCustomRecv||(s.receivedCustom||0)>0)};
   if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
+  if(wiz.editId&&wiz.notes&&!wizNotesValidate(period))return;
+  if(wiz.editId&&wiz.notes){const _ns=wizNoteSums();s.kasbonNew=_ns.kSum;c.mines=_ns.mSum;wizNotesApply(eid,period)}
   const pic=globalPIC()||'Ricky Wahyudi';
   const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,receivedFlag:($('wReceived')?$('wReceived').checked:false),receivedCustom:c.receivedCustom||0,hasCustomRecv:!!(c.hasCustomRecv||(c.receivedCustom||0)>0),pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
   recalcKasbonChain(eid);saveDB();
   toast('Payroll berhasil tersimpan.');
-  wiz={step:1,empId:null,editId:null,abs:{izin:0,sakit:0,tk:0},snap:null,q:''};
+  wiz={step:1,empId:null,editId:null,abs:{izin:0,sakit:0,tk:0},snap:null,q:'',notes:null,notesOrig:null};
   renderWizard();renderBeranda();if(curTab==='riwayat')renderHistory()}
 
 /* ================= FULL BOOT ================= */
