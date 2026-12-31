@@ -676,6 +676,30 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
   .screen.on,.screen.on>*,.bnav button.on .ic,.perdd-menu.on{animation:none!important}
   .bnav button,.btn,.chip,.iconbtn,.perdd-btn,.perdd-it{transition:none!important}
 }
+
+/* ===== SIMULASI SESI GAJIAN v1.3.0 ===== */
+.simnote{background:var(--green-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:12px}
+.simchips{flex-wrap:wrap}
+.simhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.simord{background:var(--green);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.simname{font-weight:800;font-size:16px}
+.simcount{color:var(--muted);font-size:12.5px;margin-left:auto;white-space:nowrap}
+.simtot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.simtot>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.simtot .lb{font-size:11.5px;color:var(--muted);font-weight:700}
+.simtot .vl{font-size:16px;font-weight:800;white-space:nowrap;margin-top:2px}
+.simtot .sb{font-size:11.5px;color:var(--muted);margin-top:2px}
+.simrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.simrow .grow{min-width:0;flex:1}
+.simrow .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.simrow .mt{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.simrow .amt{font-weight:800;font-size:14px;white-space:nowrap;text-align:right}
+.simrow .amt .sb{font-size:11px;color:var(--muted);font-weight:600}
+.simrow select.inp{width:172px;flex:0 0 auto;min-height:40px;padding:8px 28px 8px 10px;font-size:12.5px;text-overflow:ellipsis}
+.simtools{display:flex;gap:6px;margin-left:auto}
+.simtools .iconbtn{width:40px;height:40px;min-height:40px;font-size:15px}
+.simgrand{border:2px solid var(--green)}
+@media(max-width:420px){.simtot{grid-template-columns:1fr 1fr}.simrow select.inp{width:146px}}
 </style>
 </head>
 <body>
@@ -850,6 +874,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
       <div><div class="ttl">Lainnya</div><div class="sub">Menu & pengaturan</div></div>
       <button class="iconbtn" data-themebtn onclick="toggleTheme()">☀️</button>
     </div>
+    <button class="mrow" onclick="go('simulasi')"><div class="mi">🧮</div><div class="mt"><b>Simulasi sesi gajian</b><div>Atur kloter & urutan gajian (simulasi saja)</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('pengeluaran')"><div class="mi">💸</div><div class="mt"><b>Pengeluaran harian</b><div>Catat dan ekspor pengeluaran</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('slip')"><div class="mi">🧾</div><div class="mt"><b>Slip gaji</b><div>Unduh, bagikan, atau ZIP per periode</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('laporan')"><div class="mi">📊</div><div class="mt"><b>Laporan gaji</b><div>Ringkasan per periode & jabatan</div></div><span class="arr">›</span></button>
@@ -857,6 +882,23 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
     <button class="mrow" onclick="go('pengaturan')"><div class="mi">⚙️</div><div class="mt"><b>Pengaturan</b><div>Penanggung jawab, kunci, backup</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('tentang')"><div class="mi">ℹ️</div><div class="mt"><b>Tentang</b><div>Versi aplikasi & pembaruan</div></div><span class="arr">›</span></button>
     <button class="mrow" style="justify-content:center" onclick="signOut()"><b style="color:var(--red)">Keluar</b></button>
+  </section>
+
+  <!-- SIMULASI SESI GAJIAN -->
+  <section class="screen" id="s-simulasi">
+    <div class="backrow"><button class="iconbtn" onclick="go('lainnya')">←</button><div><div class="ttl">Simulasi Sesi Gajian</div><div class="sub">Siapa gajian duluan, berapa kas per kloter</div></div></div>
+    <div class="simnote">🧮 <b>Simulasi saja.</b> Pengaturan sesi dan hitungan di halaman ini <b>tidak masuk Laporan Gaji bulanan</b> dan tidak mengubah payroll. Urutan sesi = urutan gajian.</div>
+    <div class="chips simchips" id="simChips"></div>
+    <div id="simBody"></div>
+    <button class="btn pri" style="margin-top:14px" onclick="go('sesikelola')">⚙️ Kelola sesi & orangnya</button>
+  </section>
+
+  <!-- KELOLA SESI SIMULASI -->
+  <section class="screen" id="s-sesikelola">
+    <div class="backrow"><button class="iconbtn" onclick="go('simulasi')">←</button><div><div class="ttl">Kelola Sesi</div><div class="sub">Buat, ganti nama, urutkan, isi orangnya</div></div></div>
+    <div class="simnote">Urutan dari atas = gajian lebih dulu. Menghapus sesi hanya melepas orangnya menjadi "Belum diatur" — karyawan dan payroll tidak ikut terhapus.</div>
+    <div id="simKelolaBody"></div>
+    <button class="btn pri" style="margin-top:14px" onclick="openSimSessionSheet()">＋ Tambah sesi baru</button>
   </section>
 
   <!-- TENTANG -->
@@ -1092,7 +1134,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 <div id="toasts"></div>
 <script>
 /* ================= STATE & DATA ================= */
-const DEFAULT_DB={employees:[],payrolls:[],rewardAudits:[],expenses:[],attendance:[],holidays:[],shifts:[],performanceHistory:[],dailyNotes:[],positions:['Operator','Pengawas','Office Boy','Manager'],settings:{workDays:26,izinAmount:0,sakitAmount:0,tkAmount:0,locked:false,globalPIC:'',globalPICLocked:false,lockEnabled:false,lockPin:'',showSignature:true}};
+const DEFAULT_DB={employees:[],payrolls:[],rewardAudits:[],expenses:[],attendance:[],holidays:[],shifts:[],performanceHistory:[],dailyNotes:[],positions:['Operator','Pengawas','Office Boy','Manager'],simSessions:[{id:'sesi-1',name:'Shift 1'},{id:'sesi-2',name:'Shift 2'}],settings:{workDays:26,izinAmount:0,sakitAmount:0,tkAmount:0,locked:false,globalPIC:'',globalPICLocked:false,lockEnabled:false,lockPin:'',showSignature:true}};
 let db=JSON.parse(JSON.stringify(DEFAULT_DB));
 const DEFAULT_POSITIONS=['Operator','Pengawas','Office Boy','Manager'];
 function getPositions(){return normalizePositions(db.positions)}
@@ -1137,7 +1179,7 @@ function toggleTheme(){darkOverride=!(document.documentElement.dataset.theme==='
 
 /* ================= NAV ================= */
 function go(name){
-  if(['pengeluaran','slip','laporan','reward','pengaturan','catatan','tentang'].includes(name)&&curTab!==name)screenStack.push(curTab);
+  if(['pengeluaran','slip','laporan','reward','pengaturan','catatan','tentang','simulasi','sesikelola'].includes(name)&&curTab!==name)screenStack.push(curTab);
   curTab=name;
   try{document.documentElement.scrollTop=0;document.body.scrollTop=0;
   window.scrollTo(0,0);}catch(_){}
@@ -1161,9 +1203,135 @@ function renderScreen(n){
   else if(n==='reward')renderReward();
   else if(n==='pengaturan')renderSettings();
   else if(n==='catatan')renderCatatan();
+  else if(n==='simulasi')renderSimulasi();
+  else if(n==='sesikelola')renderSesiKelola();
   else if(n==='tentang'){renderAbout();checkUpdate(false)}
 }
 function renderAll(){renderScreen(curTab)}
+
+
+/* ================= SIMULASI SESI GAJIAN v1.3.0 (simulasi saja) =================
+   Sesi custom + orangnya + urutan gajian. TIDAK menulis payroll records,
+   TIDAK masuk Laporan Gaji bulanan/PDF/wizard/Beranda/lonceng.
+   Data: db.simSessions [{id,name}] (urutan array = urutan gajian),
+   karyawan: e.simSessionId (kosong = belum diatur). Backup lama tanpa
+   field ini tetap kompatibel (default Shift 1/Shift 2, semua belum diatur). */
+let simFilter='';
+function getSimSessions(){
+  const list=Array.isArray(db.simSessions)?db.simSessions.filter(x=>x&&x.id):[];
+  if(!list.length)return[{id:'sesi-1',name:'Shift 1'},{id:'sesi-2',name:'Shift 2'}];
+  return list.map(x=>({id:String(x.id),name:String(x.name||'Sesi').trim()||'Sesi'}));
+}
+function ensureSimSessions(){db.simSessions=getSimSessions();return db.simSessions}
+function simSessionOf(e){if(!e||!e.simSessionId)return null;return getSimSessions().find(x=>x.id===e.simSessionId)||null}
+function simMembers(sid,includeNonaktif){
+  return (db.employees||[]).filter(e=>(includeNonaktif||e.status!=='Nonaktif')&&(sid==='__none'?!simSessionOf(e):e.simSessionId===sid))
+    .sort((a,b)=>a.name.localeCompare(b.name,'id'));
+}
+function simPayrollOf(empId){
+  const per=currentMonth();
+  return (db.payrolls||[]).find(p=>p.employeeId===empId&&p.period===per)||null;
+}
+function simTotals(members){
+  let gaji=0,diterima=0,sudah=0;
+  members.forEach(e=>{gaji+=effectiveSalary(e);const p=simPayrollOf(e.id);if(p){sudah++;diterima+=Number(p.received)||0}});
+  return{gaji,diterima,sudah,total:members.length};
+}
+function setSimFilter(v){simFilter=v;renderSimulasi()}
+function simPersonRow(e){
+  const p=simPayrollOf(e.id);
+  return `<div class="simrow"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position||'')}${e.status==='Training'?' · Training':''}</div></div><div class="amt num">${rupiah(effectiveSalary(e))}<div class="sb">${p?('diterima '+rupiah(Number(p.received)||0)):'belum diproses'}</div></div></div>`;
+}
+function simCardHTML(title,ord,members,kumulatif){
+  const t=simTotals(members);
+  return `<div class="card"><div class="simhead">${ord?`<span class="simord">Gajian ke-${ord}</span>`:''}<span class="simname">${esc(title)}</span><span class="simcount">${t.total} orang</span></div>
+  <div class="simtot"><div><div class="lb">Kebutuhan kas (gaji)</div><div class="vl num">${rupiah(t.gaji)}</div>${kumulatif!=null?`<div class="sb">Kumulatif s.d. sesi ini ${rupiah(kumulatif)}</div>`:''}</div>
+  <div><div class="lb">Diterima ${esc(formatMonthYear(currentMonth()))}</div><div class="vl num">${rupiah(t.diterima)}</div><div class="sb">${t.sudah} dari ${t.total} sudah diproses</div></div></div>
+  ${members.length?members.map(simPersonRow).join(''):'<div style="color:var(--muted);font-size:13px;padding-top:10px">Belum ada orang di sesi ini. Isi lewat Kelola sesi.</div>'}</div>`;
+}
+function renderSimulasi(){
+  const sessions=getSimSessions();
+  if(simFilter&&simFilter!=='__none'&&!sessions.some(x=>x.id===simFilter))simFilter='';
+  const chips=[{v:'',l:'Semua sesi'},...sessions.map(x=>({v:x.id,l:x.name})),{v:'__none',l:'Belum diatur'}];
+  $('simChips').innerHTML=chipsHTML(chips,simFilter,'setSimFilter');
+  let kumulatif=0,html='';
+  sessions.forEach((x,i)=>{
+    const members=simMembers(x.id);
+    kumulatif+=simTotals(members).gaji;
+    if(!simFilter||simFilter===x.id)html+=simCardHTML(x.name,i+1,members,kumulatif);
+  });
+  const none=simMembers('__none');
+  if(!simFilter||simFilter==='__none')html+=simCardHTML('Belum diatur',0,none,null);
+  if(!simFilter){
+    const all=[...sessions.flatMap(x=>simMembers(x.id)),...none];
+    const t=simTotals(all);
+    html+=`<div class="card simgrand"><div class="simhead"><span class="simname">Total semua sesi</span><span class="simcount">${t.total} orang</span></div>
+    <div class="simtot"><div><div class="lb">Total kebutuhan kas</div><div class="vl num">${rupiah(t.gaji)}</div></div>
+    <div><div class="lb">Total diterima ${esc(formatMonthYear(currentMonth()))}</div><div class="vl num">${rupiah(t.diterima)}</div><div class="sb">${t.sudah} dari ${t.total} sudah diproses</div></div></div></div>`;
+  }
+  $('simBody').innerHTML=html;
+}
+function simMoveSelect(e){
+  const cur=simSessionOf(e)?e.simSessionId:'';
+  return `<select class="inp" onchange="assignSimEmployee('${e.id}',this.value)" aria-label="Sesi ${esc(e.name)}"><option value="" ${!cur?'selected':''}>Belum diatur</option>${getSimSessions().map(x=>`<option value="${esc(x.id)}" ${cur===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+}
+function simKelolaRow(e){
+  return `<div class="simrow"><div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position||'')} · ${esc(e.status||'Aktif')}</div></div>${simMoveSelect(e)}</div>`;
+}
+function renderSesiKelola(){
+  const sessions=getSimSessions();
+  let html=sessions.map((x,i)=>{
+    const members=simMembers(x.id,true);
+    return `<div class="card"><div class="simhead"><span class="simord">Gajian ke-${i+1}</span><span class="simname">${esc(x.name)}</span><span class="simcount">${members.length} orang</span>
+    <span class="simtools"><button class="iconbtn" title="Naikkan urutan" ${i===0?'disabled style="opacity:.35"':''} onclick="moveSimSession('${x.id}',-1)">▲</button><button class="iconbtn" title="Turunkan urutan" ${i===sessions.length-1?'disabled style="opacity:.35"':''} onclick="moveSimSession('${x.id}',1)">▼</button><button class="iconbtn" title="Ganti nama" onclick="openSimSessionSheet('${x.id}')">✏️</button><button class="iconbtn" title="Hapus sesi" onclick="deleteSimSession('${x.id}')">🗑</button></span></div>
+    ${members.length?members.map(simKelolaRow).join(''):'<div style="color:var(--muted);font-size:13px;padding-top:10px">Belum ada orang. Pindahkan dari sesi lain atau dari Belum diatur di bawah.</div>'}</div>`;
+  }).join('');
+  const none=simMembers('__none',true);
+  html+=`<div class="card"><div class="simhead"><span class="simname">Belum diatur</span><span class="simcount">${none.length} orang</span></div>
+  ${none.length?none.map(simKelolaRow).join(''):'<div style="color:var(--muted);font-size:13px;padding-top:10px">Semua karyawan sudah masuk sesi.</div>'}</div>`;
+  $('simKelolaBody').innerHTML=html;
+}
+function simRerender(){if(curTab==='sesikelola')renderSesiKelola();else if(curTab==='simulasi')renderSimulasi()}
+function openSimSessionSheet(id){
+  const x=id?getSimSessions().find(v=>v.id===id):null;
+  openSheet(`<h3>${x?'Ganti Nama Sesi':'Tambah Sesi Baru'}</h3>
+  <input type="hidden" id="simSessId" value="${x?esc(x.id):''}">
+  <div class="field"><label>Nama sesi *</label><input class="inp" id="simSessName" value="${x?esc(x.name):''}" placeholder="Contoh: Shift 1, Kloter Pagi, Gajian Dulu"><div class="ferr" id="simSessErr"></div></div>
+  <button class="btn pri" onclick="saveSimSessionSheet()">Simpan</button>`);
+  setTimeout(()=>{const i=$('simSessName');if(i)i.focus()},60);
+}
+function saveSimSessionSheet(){
+  const id=$('simSessId').value,name=$('simSessName').value.trim();
+  if(!name){const e=$('simSessErr');e.textContent='Nama sesi wajib diisi.';e.classList.add('on');return}
+  const sessions=ensureSimSessions();
+  if(sessions.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){const e=$('simSessErr');e.textContent='Nama sesi "'+name+'" sudah ada.';e.classList.add('on');return}
+  if(id){const x=sessions.find(v=>v.id===id);if(x)x.name=name}
+  else sessions.push({id:'sesi-'+Date.now().toString(36),name});
+  saveDB();closeSheet();simRerender();toast('Sesi simulasi disimpan.');
+}
+function moveSimSession(id,dir){
+  const sessions=ensureSimSessions();const i=sessions.findIndex(x=>x.id===id);const j=i+dir;
+  if(i<0||j<0||j>=sessions.length)return;
+  const tmp=sessions[i];sessions[i]=sessions[j];sessions[j]=tmp;
+  saveDB();renderSesiKelola();
+}
+function deleteSimSession(id){
+  const x=getSimSessions().find(v=>v.id===id);if(!x)return;
+  const n=simMembers(id,true).length;
+  confirmModal('Hapus Sesi Simulasi?','Sesi "'+x.name+'" akan dihapus dari simulasi.'+(n?' '+n+' orang di dalamnya menjadi Belum diatur.':'')+' Karyawan dan payroll tidak ikut terhapus.','Hapus sesi',()=>{
+    db.simSessions=ensureSimSessions().filter(v=>v.id!==id);
+    (db.employees||[]).forEach(e=>{if(e.simSessionId===id)e.simSessionId=''});
+    if(simFilter===id)simFilter='';
+    saveDB();simRerender();toast('Sesi simulasi dihapus.');
+  });
+}
+function assignSimEmployee(empId,sid){
+  const e=(db.employees||[]).find(x=>x.id===empId);if(!e)return;
+  ensureSimSessions();
+  e.simSessionId=sid||'';
+  saveDB();renderSesiKelola();
+  toast(sid?e.name+' masuk '+(getSimSessions().find(x=>x.id===sid)||{}).name+'.':e.name+' menjadi Belum diatur.');
+}
 
 /* ================= SUPABASE ================= */
 function getSupabaseClient(){if(supabaseClient)return supabaseClient;const u=String(window.SUPABASE_URL||'').trim(),k=String(window.SUPABASE_ANON_KEY||'').trim();if(!u||!k||u.includes('YOUR_'))throw new Error('Supabase belum dikonfigurasi di config.js');supabaseClient=window.supabase.createClient(u,k);return supabaseClient}
@@ -1300,7 +1468,7 @@ async function askNotifPerm(){try{if(!('Notification' in window))return toast('P
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
 /* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
-const APP_VERSION='1.2.2';const APP_BUILD='18 Desember 2026';
+const APP_VERSION='1.3.0';const APP_BUILD='1 Januari 2027';
 let _latestInfo=null;
 function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -1319,6 +1487,7 @@ function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestI
   <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
   <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
   <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
+  <div class="chg"><div class="cv">Versi 1.3.0</div><div class="cd">1 Januari 2027</div><ul><li>Fitur baru <b>Simulasi Sesi Gajian</b> di menu Lainnya: buat sesi/kloter sendiri (nama bebas, urutan bisa diatur), tentukan siapa saja orangnya dan siapa gajian duluan, lalu lihat kebutuhan kas per kloter.</li><li>Simulasi saja: pengaturan sesi tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li><li>Data karyawan kini punya <b>tanggal mulai kerja</b> dengan keterangan <b>masa kerja</b> otomatis (mis. "Masa kerja 2 tahun 3 bulan") di kartu dan profil karyawan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.2</div><div class="cd">18 Desember 2026</div><ul><li>Menu periode di Beranda diperbaiki: pilihan periode kini tampil utuh di bawah tombolnya, tidak lagi bergeser atau terpotong.</li><li>Animasi perpindahan halaman dibuat lebih ringan dan smooth, dengan umpan balik ketuk yang cepat.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.1</div><div class="cd">8 Desember 2026</div><ul><li>Catatan kasbon/mines yang berubah setelah payroll tersimpan kini terdeteksi: lonceng memberi tahu payroll yang belum selaras, dan Ubah payroll menyamakan kasbon tambahan dengan total Catatan terkini (mines bisa disamakan dengan satu ketuk).</li><li>Catatan pada periode terkunci tidak bisa ditambah, diubah, atau dihapus.</li><li>Kasbon periode sebelumnya pada slip dan laporan selalu mengikuti sisa kasbon bulan sebelumnya yang terkini, sehingga kasbon lama + kasbon tambahan = total kasbon — termasuk saat payroll lama dibuka lewat Ubah untuk menyembuhkan angka kasbon lama yang basi: ringkasan Ubah kini menampilkan kasbon lama terkini, sehingga total, sisa, dan gaji diterima tidak berubah oleh penyembuhan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.0</div><div class="cd">4 Desember 2026</div><ul><li>Foto profil karyawan tampil di Riwayat, sama seperti di Payroll.</li><li>Notifikasi pembaruan: versi baru bisa langsung diperbarui / APK diunduh.</li><li>Halaman Tentang dengan info versi & riwayat perubahan.</li></ul></div>
@@ -1395,7 +1564,7 @@ function saveEmployeeFromSheet(){const id=$('eId').value,name=$('eName').value.t
   const dup=db.employees.find(e=>e.id!==id&&e.name.trim().toLowerCase()===name.toLowerCase());
   if(dup){err.textContent='Nama "'+name+'" sudah terdaftar.';err.classList.add('on');return}
   const photo=empPhotoTemp||'';
-  const extra={birthDate:$('eBirth').value,gender:$('eGender').value,marital:$('eMarital').value,phone:$('ePhone').value.trim(),email:$('eEmail').value.trim(),address:$('eAddress').value.trim()};
+  const extra={simSessionId:$('eSimSession')?.value||'',startDate:$('eStartDate')?.value||'',birthDate:$('eBirth').value,gender:$('eGender').value,marital:$('eMarital').value,phone:$('ePhone').value.trim(),email:$('eEmail').value.trim(),address:$('eAddress').value.trim()};
   if(id){const e=db.employees.find(x=>x.id===id);Object.assign(e,{name,position:pos,salary,trainingSalary,status,photo},extra)}
   else db.employees.push(Object.assign({id:crypto.randomUUID(),name,position:pos,salary,trainingSalary,kasbon:0,status,photo},extra));
   saveDB();closeSheet();renderEmployees();renderBeranda();toast('Data karyawan berhasil disimpan.')}
@@ -1687,6 +1856,23 @@ function cancelPositionEdit(){posEditIdx=-1;renderPositionManager()}
 function savePositionEdit(i){const old=getPositions()[i];const inp=$('posEditInput');const name=(inp?.value||'').trim();if(!old)return;if(!name){toast('Nama jabatan tidak boleh kosong.','warn');return}if(name!==old&&getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}if(name!==old){db.positions=getPositions();db.positions[i]=name;db.employees.forEach(e=>{if(e.position===old)e.position=name});if(empFilter===old)empFilter=name;if(histPos===old)histPos=name;if(repPos===old)repPos=name;saveDB()}posEditIdx=-1;renderPositionManager();renderEmployees();renderBeranda();if(curTab==='riwayat')renderHistory();if(curTab==='laporan')renderReport();toast('Jabatan diubah menjadi "'+name+'".')}
 function deletePosition(i){const name=getPositions()[i];if(!name)return;const used=db.employees.filter(e=>e.position===name).length;if(used){toast('Jabatan "'+name+'" masih dipakai '+used+' karyawan. Pindahkan dulu jabatannya.','warn');return}confirmModal('Hapus Jabatan?','Jabatan "'+name+'" akan dihapus. Jabatan ini tidak dipakai karyawan mana pun.','Hapus',()=>{db.positions=getPositions().filter(p=>p!==name);saveDB();renderPositionManager();renderEmployees();renderBeranda();toast('Jabatan "'+name+'" dihapus.')})}
 function quickAddPosition(){const v=prompt('Nama jabatan baru:');if(v===null)return;const name=v.trim();if(!name){toast('Nama jabatan tidak boleh kosong.','warn');return}if(getPositions().some(p=>p.toLowerCase()===name.toLowerCase())){toast('Jabatan "'+name+'" sudah ada.','warn');return}db.positions=getPositions();db.positions.push(name);saveDB();const sel=$('ePosition');if(sel){sel.innerHTML=getPositions().map(p=>`<option ${p===name?'selected':''}>${esc(p)}</option>`).join('');sel.value=name}renderEmployees();renderBeranda();toast('Jabatan "'+name+'" ditambahkan.')}
+/* ===== Tanggal mulai kerja & masa kerja ===== */
+const BULAN_ID=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function parseISODate(v){if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const a=v.split('-').map(Number);const d=new Date(a[0],a[1]-1,a[2]);return (d.getFullYear()===a[0]&&d.getMonth()===a[1]-1&&d.getDate()===a[2])?d:null}
+function fmtDateID(v){const d=parseISODate(v);return d?d.getDate()+' '+BULAN_ID[d.getMonth()]+' '+d.getFullYear():''}
+function tenureText(v){const d=parseISODate(v);if(!d)return '';const now=new Date();const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(d>t)return 'Belum mulai (tanggal di masa depan)';
+  let y=t.getFullYear()-d.getFullYear(),m=t.getMonth()-d.getMonth(),dd=t.getDate()-d.getDate();
+  if(dd<0){m--;dd+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}
+  if(m<0){y--;m+=12}
+  const parts=[];if(y>0)parts.push(y+' tahun');if(m>0)parts.push(m+' bulan');if(y===0&&m===0&&dd>0)parts.push(dd+' hari');
+  if(!parts.length)return 'Baru mulai hari ini';
+  return 'Masa kerja '+parts.join(' ')}
+function startDateLine(e){if(!e||!parseISODate(e.startDate))return 'Tanggal mulai kerja belum diisi';return 'Mulai '+fmtDateID(e.startDate)+' \u00b7 '+tenureText(e.startDate)}
+function updateStartDateHint(){const inp=$('eStartDate'),h=$('eStartHint');if(!inp||!h)return;const v=inp.value;
+  if(!v){h.textContent='Opsional. Keterangan masa kerja tampil di kartu dan profil karyawan.';h.style.color='var(--muted)';return}
+  const t=tenureText(v);h.textContent=t==='Belum mulai (tanggal di masa depan)'?'\u26a0 Tanggal di masa depan \u2014 karyawan belum mulai bekerja.':t+' (mulai '+fmtDateID(v)+').';
+  h.style.color=t.indexOf('Belum mulai')===0?'var(--red)':'var(--muted)'}
 function renderEmployees(){const q=($('empSearch').value||'').toLowerCase();
   const positions=getPositions();
   $('empChips').innerHTML=chipsHTML([{v:'',l:'Semua'},...positions.map(p=>({v:p,l:p}))],empFilter,'setEmpFilter');
@@ -1695,7 +1881,7 @@ function renderEmployees(){const q=($('empSearch').value||'').toLowerCase();
   $('empList').innerHTML=list.length?list.map(e=>`
     <div class="lcard" onclick="openEmpDetail('${e.id}')">
       <div class="avt">${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
-      <div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position)}</div></div>
+      <div class="grow"><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.position)}</div><div class="mt" style="font-size:11.5px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35">${esc(startDateLine(e))}</div></div>
       <div class="rt"><div class="amt num">${effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'}</div>${e.status==='Training'&&e.salary?`<div style="font-size:11px;color:var(--muted);text-align:right">pokok ${rupiah(e.salary)}</div>`:''}<span class="badge ${statusBadgeClass(e.status)}">${e.status}</span></div>
     </div>`).join(''):'<div class="empty">Belum ada karyawan.<br>Ketuk ＋ untuk menambah.</div>'}
 function setEmpFilter(v){empFilter=v;renderEmployees()}
@@ -1722,6 +1908,7 @@ function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
   <div class="field"><label>Gaji pokok</label><input class="inp money" id="eSalary" inputmode="numeric" value="${e.salary?rupiah(e.salary):''}" placeholder="Rp 0"></div>
   <div class="field" id="eTrainingWrap" style="display:${e.status==='Training'?'block':'none'}"><label>Gaji training</label><input class="inp money" id="eTrainingSalary" inputmode="numeric" value="${e.trainingSalary?rupiah(e.trainingSalary):''}" placeholder="Rp 0"><div style="font-size:12.5px;color:var(--muted);margin-top:6px">Gaji pokok tetap tersimpan. Selama Training, payroll memakai gaji ini.</div></div>
   <div class="field"><label>Tanggal lahir</label><input type="date" class="inp" id="eBirth" value="${e.birthDate||''}"></div>
+  <div class="field"><label>Tanggal mulai kerja</label><input type="date" class="inp" id="eStartDate" value="${e.startDate||''}" onchange="updateStartDateHint()"><div id="eStartHint" style="font-size:12.5px;margin-top:6px;color:${e.startDate&&tenureText(e.startDate).indexOf('Belum mulai')===0?'var(--red)':'var(--muted)'}">${e.startDate?esc(tenureText(e.startDate)==='Belum mulai (tanggal di masa depan)'?'\u26a0 Tanggal di masa depan \u2014 karyawan belum mulai bekerja.':tenureText(e.startDate)+' (mulai '+fmtDateID(e.startDate)+').'):'Opsional. Keterangan masa kerja tampil di kartu dan profil karyawan.'}</div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <div class="field"><label>Jenis kelamin</label><select class="inp" id="eGender"><option value="">-</option>${['Laki-laki','Perempuan'].map(g=>`<option ${e.gender===g?'selected':''}>${g}</option>`).join('')}</select></div>
     <div class="field"><label>Status menikah</label><select class="inp" id="eMarital"><option value="">-</option>${['Belum Menikah','Menikah','Cerai','Cerai Mati'].map(g=>`<option ${e.marital===g?'selected':''}>${g}</option>`).join('')}</select></div>
@@ -1730,6 +1917,7 @@ function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
   <div class="field"><label>Email</label><input class="inp" id="eEmail" type="email" value="${esc(e.email||'')}" placeholder="email@contoh.com"></div>
   <div class="field"><label>Alamat</label><input class="inp" id="eAddress" value="${esc(e.address||'')}" placeholder="Alamat tempat tinggal"></div>
   <div class="field"><label>Status</label><select class="inp" id="eStatus" onchange="toggleTrainingField()">${['Aktif','Training','Nonaktif'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="field"><label>Sesi gajian (simulasi)</label><select class="inp" id="eSimSession"><option value="" ${!e.simSessionId?'selected':''}>Belum diatur</option>${getSimSessions().map(x=>`<option value="${esc(x.id)}" ${e.simSessionId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div style="font-size:12.5px;color:var(--muted);margin-top:6px">Hanya untuk Simulasi Sesi Gajian, tidak masuk Laporan Gaji bulanan.</div></div>
   <button class="btn pri" onclick="saveEmployeeFromSheet()">Simpan</button>`)}
 function openEmpDetail(id,tab){tab=tab||'profil';const e=db.employees.find(x=>x.id===id);if(!e)return;
   const notes=db.dailyNotes.filter(n=>n.employeeId===id).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1751,7 +1939,7 @@ function openEmpDetail(id,tab){tab=tab||'profil';const e=db.employees.find(x=>x.
     <div style="margin-top:8px"><span class="badge ${statusBadgeClass(e.status)}">${e.status}</span></div>
   </div>
   <div>
-    ${[['🎂','Tanggal lahir',e.birthDate||'-'],['⚧','Jenis kelamin',e.gender||'-'],['💍','Status menikah',e.marital||'-'],['📱','Telepon',e.phone||'-'],['📧','Email',e.email||'-'],['📍','Alamat',e.address||'-'],['💵','Gaji pokok',e.salary?rupiah(e.salary):'-'],['🎓','Gaji training',e.trainingSalary?rupiah(e.trainingSalary):'-'],['💰','Gaji dipakai payroll',effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'],['🤝','Total kasbon (catatan)',rupiah(tk)],['⛏️','Total mines (catatan)',rupiah(tm)]].map(x=>`<div class="pirow"><span class="piic">${x[0]}</span><div style="min-width:0"><div class="pil">${x[1]}</div><div class="piv">${esc(x[2])}</div></div></div>`).join('')}
+    ${[['🎂','Tanggal lahir',e.birthDate||'-'],['🗓️','Tanggal mulai kerja',e.startDate?fmtDateID(e.startDate):'Belum diisi'],['⏳','Masa kerja',e.startDate?tenureText(e.startDate):'Tanggal mulai kerja belum diisi'],['⚧','Jenis kelamin',e.gender||'-'],['💍','Status menikah',e.marital||'-'],['📱','Telepon',e.phone||'-'],['📧','Email',e.email||'-'],['📍','Alamat',e.address||'-'],['💵','Gaji pokok',e.salary?rupiah(e.salary):'-'],['🎓','Gaji training',e.trainingSalary?rupiah(e.trainingSalary):'-'],['💰','Gaji dipakai payroll',effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'],['🤝','Total kasbon (catatan)',rupiah(tk)],['⛏️','Total mines (catatan)',rupiah(tm)]].map(x=>`<div class="pirow"><span class="piic">${x[0]}</span><div style="min-width:0"><div class="pil">${x[1]}</div><div class="piv">${esc(x[2])}</div></div></div>`).join('')}
   </div>
   <div style="display:flex;gap:10px;margin-top:16px">
     <button class="btn sec sm" style="flex:1" onclick="closeSheet();openEmpSheet('${id}')">✏️ Ubah Profil</button>
