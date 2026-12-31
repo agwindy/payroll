@@ -184,7 +184,9 @@ body.dark .ferr,html[data-theme="dark"] .ferr{color:var(--red)}
 .rrow{display:flex;justify-content:space-between;padding:7px 0;font-size:14.5px;border-bottom:1px dashed var(--line)}
 .rrow span{color:var(--muted)}
 .rrow b{font-weight:700}
-.rtotal{display:flex;justify-content:space-between;align-items:center;margin-top:14px;background:var(--green-soft);border-radius:12px;padding:13px 15px}
+.rtotal{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;background:var(--green-soft);border-radius:12px;padding:13px 15px}
+.rtotal>span{min-width:0}
+.rtotal>b{white-space:nowrap;flex-shrink:0}
 .rtotal b{font-size:19px;color:var(--green-d)}
 html[data-theme="dark"] .rtotal b{color:#4ade80}
 /* ---------- MODAL (PIN) ---------- */
@@ -706,15 +708,28 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 .simparams .pr span{color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .simparams .pr b{white-space:nowrap}
 .simper{margin-bottom:12px}
+.wcatcard{border:1.5px solid var(--green);border-radius:16px;padding:14px;margin-bottom:14px;background:var(--card)}
+.wcathead{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+.wcathead .wt{flex:1;min-width:0;font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcatsub{color:var(--muted);font-size:12.5px;line-height:1.45;margin-bottom:10px}
+.wcattot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wcattot span{white-space:nowrap;font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 11px;background:var(--bg);border:1px solid var(--line)}
 .wnote{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
 .wnote .wntop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.wnote .wnbadge{font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.wnote .wnbadge{font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap;flex-shrink:0}
 .wnote .wnbadge.k{background:var(--amber-bg);color:var(--amber)}
 .wnote .wnbadge.m{background:#fee2e2;color:#b91c1c}
 html[data-theme="dark"] .wnote .wnbadge.m{background:#450a0a;color:#fca5a5}
-.wnote .wngrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wnote .inp{min-height:42px;font-size:13.5px}
+.wnote .wnamt{margin-left:auto;font-weight:800;white-space:nowrap;flex-shrink:0}
+.wnote .wndel{white-space:nowrap;flex-shrink:0;color:var(--red);font-weight:700;font-size:12.5px;background:var(--red-bg);border-radius:9px;padding:6px 10px}
+.wnote .wngrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.wnote .inp{min-height:42px;font-size:13.5px;min-width:0;width:100%}
 .wnote .wnnote{grid-column:1/-1}
+.wnote .wnro{display:flex;align-items:center;gap:8px;min-width:0}
+.wnote .wnro .wd{white-space:nowrap;flex-shrink:0;color:var(--muted);font-size:13px}
+.wnote .wnro .wnt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.wcatadd{display:flex;gap:8px}
+.wcatadd .btn{flex:1;white-space:nowrap}
 @media(max-width:420px){.simtot{grid-template-columns:1fr 1fr}.simrow select.inp{width:146px}.simparams{grid-template-columns:1fr}}
 </style>
 </head>
@@ -1503,7 +1518,7 @@ async function askNotifPerm(){try{if(!('Notification' in window))return toast('P
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
 /* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
-const APP_VERSION='1.3.2';const APP_BUILD='1 Januari 2027';
+const APP_VERSION='1.3.3';const APP_BUILD='1 Januari 2027';
 let _latestInfo=null;
 function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -1522,6 +1537,7 @@ function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestI
   <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
   <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
   <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
+  <div class="chg"><div class="cv">Versi 1.3.3</div><div class="cd">1 Januari 2027</div><ul><li><b>Edit catatan sekarang jelas di payroll</b>: di Input payroll baru maupun Ubah payroll, daftar catatan kasbon/mines periode itu tampil langsung di bawah kartu karyawan dan bisa diubah, ditambah, atau dihapus di situ — tersimpan bersama payroll. Modal detail baca-saja yang sempit dihapus.</li><li>Tampilan daftar catatan dirapikan: label dan nominal tidak lagi terpotong atau turun per huruf.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.2</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini memakai <b>parameter payroll per periode</b> yang sudah ada: pilih periodenya, kebutuhan kas per kloter = total diterima periode itu, lengkap dengan rincian gaji, kasbon, potongan, sisa, dan mines. Yang belum ada payrollnya tampil sebagai estimasi terpisah.</li><li><b>Catatan bisa diedit langsung di payroll</b>: saat Ubah payroll, catatan kasbon/mines periode itu bisa diubah, ditambah, atau dihapus di layar payroll yang sama — tersimpan bersama payroll dan Catatan karyawan ikut berubah, tanpa perlu membuka Catatan karyawan terpisah.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.1</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini hanya ada di bagian <b>Payroll</b>, lewat tombol khusus "🧪 Simulasi Sesi Gajian" — untuk test kloter sebelum diterbitkan.</li><li>Kolom sesi di form data karyawan dan menu Simulasi di Lainnya dihapus. Penugasan sesi yang sudah diatur tetap tersimpan dan diatur dari Kelola sesi di dalam simulasi.</li><li>Tetap simulasi saja: tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.3.0</div><div class="cd">1 Januari 2027</div><ul><li>Fitur baru <b>Simulasi Sesi Gajian</b>: buat sesi/kloter sendiri (nama bebas, urutan bisa diatur), tentukan siapa saja orangnya dan siapa gajian duluan, lalu lihat kebutuhan kas per kloter.</li><li>Simulasi saja: pengaturan sesi tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li><li>Data karyawan kini punya <b>tanggal mulai kerja</b> dengan keterangan <b>masa kerja</b> otomatis (mis. "Masa kerja 2 tahun 3 bulan") di kartu dan profil karyawan.</li></ul></div>
@@ -2029,17 +2045,16 @@ function renderWizard(){const cm=currentMonth();
     const cm2=wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||currentMonth()):currentMonth();/* edit: periode lama dipertahankan */
     const prevP=db.payrolls.filter(p=>p.employeeId===e.id&&p.period<cm2).sort((a,b)=>b.period.localeCompare(a.period))[0];
     const carry=prevP?(Number(prevP.sisaKasbon)||0):0;
-    if(wiz.editId&&!wiz.notes)wizNotesInit(e.id,cm2);const _cs=catatanSums(e.id,cm2);const _kn=_cs.kn,_mn=_cs.mn;const _staged=wiz.editId&&wiz.notes?wizNoteSums():null;const _kSum=_staged?_staged.kSum:_cs.kSum,_mSum=_staged?_staged.mSum:_cs.mSum;const _oldR=wiz.editId?db.payrolls.find(x=>x.id===wiz.editId):null;
+    if(!wiz.notes||wiz.notesEmp!==e.id||wiz.notesPer!==cm2)wizNotesInit(e.id,cm2);const _cs=catatanSums(e.id,cm2);const _kn=wiz.notes.filter(x=>x.type==='kasbon'),_mn=wiz.notes.filter(x=>x.type==='minus');const _staged=wizNoteSums();const _kSum=_staged.kSum,_mSum=_staged.mSum;const _oldR=wiz.editId?db.payrolls.find(x=>x.id===wiz.editId):null;
     const _legacyK=!!(_oldR&&_oldR.kasbonNew===undefined);const _oldKNew=_oldR?(_legacyK?Math.max(0,(Number(_oldR.kasbon)||0)-(prevP?carry:(Number(_oldR.kasbonOld)||0))):(Number(_oldR.kasbonNew)||0)):null;
     const _kBeda=!!(_oldR&&_kSum!==_oldKNew);const _mBeda=!!(_oldR&&_mSum!==(Number(_oldR.mines)||0));const _cr=wiz.snap?(wiz.snap.receivedCustom||0):(_oldR?.receivedCustom||0);const _crOn=wiz.snap?!!(wiz.snap.hasCustomRecv||(wiz.snap.receivedCustom||0)>0):!!(_oldR?.hasCustomRecv||(_oldR?.receivedCustom||0)>0);const _rf2=wiz.snap?!!wiz.snap.receivedFlag:!!(_oldR?.receivedFlag);
     $('wizBody').innerHTML=`
     <input type="hidden" id="wPeriod" value="${cm2}">
     ${wiz.editId?'<div class="notice2 info">Mengubah payroll periode '+formatMonthYear(cm2)+' — simpan menimpa data lama, periode tidak berubah.</div>':''}
     ${carry>0?`<div class="notice2 info">Kasbon diteruskan dari ${formatMonthYear(prevP.period)}: <b>${rupiah(carry)}</b></div>`:''}
-    ${(_kSum>0||_mSum>0)?`<div class="notice2 info" style="cursor:pointer" onclick="wizNoteDetail('${e.id}','${cm2}')">📝 Terintegrasi dari Catatan karyawan (${formatMonthYear(cm2)}): ${_kn.length} kasbon <b>${rupiah(_kSum)}</b>${_mSum>0?` · ${_mn.length} mines <b>${rupiah(_mSum)}</b>`:''} — nominal sudah diisi otomatis. <u>Ketuk untuk detail</u></div>`:''}
     ${_kBeda&&!_legacyK?`<div class="notice2 warn">⚠ Catatan kasbon ${formatMonthYear(cm2)} berubah sejak payroll ini disimpan: kasbon tambahan ${rupiah(_oldKNew)} → ${rupiah(_kSum)} (total Catatan terkini). Angka di bawah sudah memakai total terkini — periksa potongan kasbon sebelum simpan.</div>`:''}
-    ${_kBeda&&_legacyK&&!wiz.notes?`<div class="notice2 warn" id="wKasbonSyncNotice">⚠ Total Catatan kasbon ${formatMonthYear(cm2)} sekarang ${rupiah(_kSum)}, payroll tersimpan memakai ${rupiah(_oldKNew)}.<button type="button" class="btn sec sm" style="margin-top:8px;width:100%" onclick="syncKasbonCatatan(${_kSum})">Pakai total Catatan kasbon</button></div>`:''}
-    ${_mBeda&&!wiz.notes?`<div class="notice2 warn" id="wMinesSyncNotice">⚠ Total Catatan mines ${formatMonthYear(cm2)} sekarang ${rupiah(_mSum)}, kolom Mines di bawah masih ${rupiah(Number(_oldR.mines)||0)}.<button type="button" class="btn sec sm" style="margin-top:8px;width:100%" onclick="syncMinesCatatan(${_mSum})">Pakai total Catatan mines</button></div>`:''}
+    ${_kBeda&&_legacyK?`<div class="notice2 warn">⚠ Total Catatan kasbon ${formatMonthYear(cm2)} sekarang ${rupiah(_kSum)}, payroll tersimpan memakai ${rupiah(_oldKNew)}. Daftar catatan di bawah sudah memakai total terkini — periksa potongan kasbon sebelum simpan.</div>`:''}
+    ${_mBeda?`<div class="notice2 warn">⚠ Catatan mines ${formatMonthYear(cm2)} berubah sejak payroll ini disimpan: mines ${rupiah(Number(_oldR.mines)||0)} → ${rupiah(_mSum)} (total Catatan terkini). Angka di bawah sudah memakai total terkini.</div>`:''}
     <div class="card" style="box-shadow:none;margin-bottom:12px;display:flex;align-items:center;gap:14px">
       <div class="avt" style="width:58px;height:58px;min-width:58px;font-size:22px;${e.photo?'cursor:zoom-in':''}" ${e.photo?`onclick="event.stopPropagation();openPhotoBig('${e.photo}')"`:''}>${e.photo?`<img src="${e.photo}">`:esc(e.name.charAt(0).toUpperCase())}</div>
       <div style="min-width:0;flex:1">
@@ -2047,14 +2062,14 @@ function renderWizard(){const cm=currentMonth();
         <div style="color:var(--muted);font-size:13px;margin-top:2px">${esc(e.position)} · ${formatMonthYear(cm2)}</div>
       </div>
     </div>
+    <div id="wNotesWrap">${wizNotesHTML(cm2)}</div>
     ${e.status==='Training'?`<div class="notice2 info">👋 Karyawan ini masih <b>Training</b>. Gaji pokok ${e.salary?rupiah(e.salary):'-'} tetap tersimpan, payroll periode ini memakai <b>gaji training ${effectiveSalary(e)?rupiah(effectiveSalary(e)):'-'}</b>.</div><div class="field"><label>Gaji pokok</label><input class="inp money" id="wBaseSalary" inputmode="numeric" value="${e.salary?rupiah(e.salary):''}" readonly style="opacity:.7" tabindex="-1"></div>`:''}
     <div class="field"><label>${e.status==='Training'?'Gaji training *':'Gaji pokok *'}</label><input class="inp money" id="wSalary" inputmode="numeric" value="${effectiveSalary(e)?rupiah(effectiveSalary(e)):''}" ${effectiveSalary(e)?'readonly style="opacity:.7"':''} oninput="wizCalcBox()"></div>
     <div class="field"><label>Kasbon periode sebelumnya</label><input class="inp money" id="wKasbon" inputmode="numeric" value="${rupiah(carry)}" readonly style="opacity:.75" tabindex="-1"></div>
     <div class="field"><label>Kasbon tambahan ${_kSum>0?`<span style="color:var(--green-d);font-weight:600">(${_kn.length} catatan)</span>`:''}</label><input class="inp money" id="wKasbonNew" inputmode="numeric" value="${_kSum>0?rupiah(_kSum):''}" readonly style="opacity:.75" tabindex="-1"></div>
     <div class="field"><label>Total kasbon <span style="color:var(--muted);font-weight:600">(terakumulasi otomatis)</span></label><input class="inp money" id="wKasbonTotal" inputmode="numeric" readonly style="opacity:.75;font-weight:800" tabindex="-1"></div>
     <div class="field"><label>Potongan kasbon</label><input class="inp money" id="wKasbonCut" inputmode="numeric" placeholder="Rp 0" oninput="wizCalcBox()"></div>
-    <div class="field"><label>Mines ${_mSum>0?`<span style="color:var(--green-d);font-weight:600">(${_mn.length} catatan)</span>`:''}</label><input class="inp money" id="wMines" inputmode="numeric" value="${_mSum>0?rupiah(_mSum):''}" placeholder="Rp 0" oninput="wizCalcBox()"></div>
-    <div id="wNotesWrap">${wizNotesHTML(cm2)}</div>
+    <div class="field"><label>Mines ${_mSum>0?`<span style="color:var(--green-d);font-weight:600">(${_mn.length} catatan)</span>`:''}</label><input class="inp money" id="wMines" inputmode="numeric" value="${_mSum>0?rupiah(_mSum):''}" placeholder="Rp 0" readonly style="opacity:.75" tabindex="-1"></div>
     <div class="field"><label>Absen</label>
       <div class="step"><span class="sl">Izin</span><div class="stepper"><button onclick="wizAbs('izin',-1)">−</button><b id="wIzin">${wiz.abs.izin}</b><button onclick="wizAbs('izin',1)">＋</button></div></div>
       <div class="step"><span class="sl">Sakit</span><div class="stepper"><button onclick="wizAbs('sakit',-1)">−</button><b id="wSakit">${wiz.abs.sakit}</b><button onclick="wizAbs('sakit',1)">＋</button></div></div>
@@ -2076,7 +2091,7 @@ function renderWizard(){const cm=currentMonth();
       <div class="rrow"><span>Gaji pokok</span><b class="num">${rupiah(c.baseSalary||c.salary)}</b></div>${c.isTraining?`<div class="rrow"><span>Gaji training</span><b class="num">${rupiah(c.salary)}</b></div>`:''}
       <div class="rrow"><span>Total potongan</span><b class="num" style="color:var(--red)">− ${rupiah(c.total)}</b></div>
       <div class="rrow"><span>Kasbon / Mines / Absen</span><b class="num">${rupiah(c.kasbon)} / ${rupiah(c.mines)} / ${rupiah(c.absen)}</b></div>
-      ${wiz.editId&&wiz.notes?`<div class="rrow"><span>Catatan periode ini</span><b class="num">kasbon ${rupiah(wizNoteSums().kSum)} · mines ${rupiah(wizNoteSums().mSum)}</b></div>`:''}
+      ${wiz.notes?`<div class="rrow"><span>Catatan periode ini</span><b class="num">kasbon ${rupiah(wizNoteSums().kSum)} · mines ${rupiah(wizNoteSums().mSum)}</b></div>`:''}
       <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
       <div class="rtotal"><span style="font-weight:800">${(c.hasCustomRecv||c.receivedCustom>0)?'Gaji diterima (custom)':'Gaji diterima'}</span><b class="num">${rupiah(c.received)}</b></div>
       ${_rf?`<div style="margin-top:10px;background:#dcfce7;color:#166534;font-weight:700;font-size:13px;text-align:center;border-radius:10px;padding:9px 12px">✓ Gaji sudah diterima</div>`:``}
@@ -2142,34 +2157,44 @@ function wizCalcBox(){wizKasbonTotalBox();if(!$('wizCalc'))return;const c=wizCal
     <div class="rrow"><span>Sisa kasbon</span><b class="num">${rupiah(c.sisa)}</b></div>
     <div class="rtotal"><span style="font-weight:800">${(c.hasCustomRecv||c.receivedCustom>0)?'Gaji diterima (custom)':'Gaji diterima'}</span><b class="num">${rupiah(c.received)}</b></div></div>`}
 function toggleCustomRecv(){const w=$('wCustomRecvWrap');if(w)w.style.display=$('wCustomRecv')?.checked?'':'none';wizCalcBox()}
-/* Catatan diedit langsung di Ubah payroll (v1.3.2): perubahan di-stage di
+/* Catatan diedit langsung di payroll, Input baru + Ubah (v1.3.3): perubahan di-stage di
    wiz.notes, baru ditulis ke db.dailyNotes saat Simpan payroll — batal
    tanpa simpan tidak mengubah Catatan karyawan. */
 function wizNotesInit(empId,per){
   const cs=catatanSums(empId,per);
   wiz.notes=[...cs.kn,...cs.mn].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>({id:x.id,date:String(x.date||per+'-01'),type:x.type,amount:Number(x.amount)||0,note:x.note||'',createdAt:x.createdAt||''}));
   wiz.notesOrig={kSum:cs.kSum,mSum:cs.mSum,ids:wiz.notes.map(x=>x.id)};
+  wiz.notesEmp=empId;wiz.notesPer=per;
 }
 function wizNoteSums(){const list=wiz.notes||[];return{kSum:list.filter(x=>x.type==='kasbon').reduce((a,x)=>a+(Number(x.amount)||0),0),mSum:list.filter(x=>x.type==='minus').reduce((a,x)=>a+(Number(x.amount)||0),0)}}
 function wizNotesHTML(per){
-  if(!wiz.editId||!wiz.notes)return'';
+  if(!wiz.notes)return'';
   const locked=isPeriodLocked(per);
-  const rows=wiz.notes.map((x,i)=>`<div class="wnote"><div class="wntop"><span class="wnbadge ${x.type==='kasbon'?'k':'m'}">${x.type==='kasbon'?'Kasbon':'Mines'}</span><span style="flex:1"></span>${locked?'':`<button type="button" class="mini" title="Hapus catatan ini" onclick="wizNoteDel(${i})">🗑</button>`}</div>
-    <div class="wngrid"><input type="date" class="inp" value="${esc(x.date)}" ${locked?'disabled':''} onchange="wizNoteField(${i},'date',this.value)" aria-label="Tanggal catatan">
-    <input class="inp money" inputmode="numeric" value="${x.amount?rupiah(x.amount):''}" placeholder="Rp 0" ${locked?'disabled':''} oninput="wizNoteField(${i},'amount',this.value)" aria-label="Nominal catatan">
-    <input class="inp wnnote" value="${esc(x.note||'')}" placeholder="Keterangan catatan" ${locked?'disabled':''} oninput="wizNoteField(${i},'note',this.value)" aria-label="Keterangan catatan"></div></div>`).join('');
-  return `<div class="field"><label>Catatan ${esc(formatMonthYear(per))} — edit langsung di payroll ini</label>
-  ${locked?'<div class="notice2 warn">🔒 Periode ini terkunci — catatan hanya bisa dilihat, tidak bisa diedit.</div>':''}
+  const sums=wizNoteSums();
+  const kn=wiz.notes.filter(x=>x.type==='kasbon').length,mn=wiz.notes.length-kn;
+  const rows=wiz.notes.map((x,i)=>locked
+    ?`<div class="wnote"><div class="wnro"><span class="wnbadge ${x.type==='kasbon'?'k':'m'}">${x.type==='kasbon'?'Kasbon':'Mines'}</span><span class="wd">${esc(x.date)}</span><span class="wnt">${esc(x.note||'-')}</span><b class="wnamt num">${rupiah(x.amount)}</b></div></div>`
+    :`<div class="wnote"><div class="wntop"><span class="wnbadge ${x.type==='kasbon'?'k':'m'}">${x.type==='kasbon'?'Kasbon':'Mines'}</span><b class="wnamt num" id="wnAmt${i}">${x.amount?rupiah(x.amount):'Rp 0'}</b><button type="button" class="wndel" title="Hapus catatan ini" onclick="wizNoteDel(${i})">🗑 Hapus</button></div>
+    <div class="wngrid"><input type="date" class="inp" value="${esc(x.date)}" onchange="wizNoteField(${i},'date',this.value)" aria-label="Tanggal catatan">
+    <input class="inp money" inputmode="numeric" value="${x.amount?rupiah(x.amount):''}" placeholder="Rp 0" oninput="wizNoteField(${i},'amount',this.value)" aria-label="Nominal catatan">
+    <input class="inp wnnote" value="${esc(x.note||'')}" placeholder="Keterangan catatan" oninput="wizNoteField(${i},'note',this.value)" aria-label="Keterangan catatan"></div></div>`).join('');
+  return `<div class="wcatcard" id="wCatatanCard">
+  <div class="wcathead"><span style="font-size:19px">📝</span><span class="wt">Catatan ${esc(formatMonthYear(per))}</span></div>
+  <div class="wcatsub">${locked?'🔒 Periode ini terkunci — catatan hanya bisa dilihat.':'<b>Edit langsung di sini</b> — ubah tanggal, nominal, atau keterangan, tambah, atau hapus. Tersimpan bersama payroll saat tombol Simpan ditekan; Catatan karyawan ikut berubah. Batal tanpa simpan tidak mengubah catatan.'}</div>
+  <div class="wcattot"><span>Kasbon (${kn}) · ${rupiah(sums.kSum)}</span><span>Mines (${mn}) · ${rupiah(sums.mSum)}</span></div>
   <div id="wCatatanEditNotice"></div>
   ${rows||'<div style="color:var(--muted);font-size:13px;margin-bottom:10px">Belum ada catatan kasbon/mines pada periode ini.</div>'}
-  ${locked?'':`<div style="display:flex;gap:8px"><button type="button" class="btn sec sm" style="flex:1" onclick="wizNoteAdd('kasbon')">＋ Kasbon</button><button type="button" class="btn sec sm" style="flex:1" onclick="wizNoteAdd('minus')">＋ Mines</button></div>`}
-  <div style="color:var(--muted);font-size:12px;margin-top:8px">Perubahan catatan tersimpan bersama payroll saat tombol Simpan ditekan — Catatan karyawan ikut berubah, tidak perlu diubah terpisah. Batal tanpa simpan tidak mengubah catatan.</div></div>`;
+  ${locked?'':`<div class="wcatadd"><button type="button" class="btn sec sm" onclick="wizNoteAdd('kasbon')">＋ Kasbon</button><button type="button" class="btn sec sm" onclick="wizNoteAdd('minus')">＋ Mines</button></div>`}
+  </div>`;
 }
 function wizNotesSyncFields(){
   if(!wiz.notes)return;
   const s=wizNoteSums();
   const kf=$('wKasbonNew');if(kf)kf.value=s.kSum?rupiah(s.kSum):'';
   const mf=$('wMines');if(mf)mf.value=s.mSum?rupiah(s.mSum):'';
+  const tot=document.querySelector('#wCatatanCard .wcattot');
+  if(tot&&wiz.notes){const kn=wiz.notes.filter(x=>x.type==='kasbon').length;tot.innerHTML='<span>Kasbon ('+kn+') · '+rupiah(s.kSum)+'</span><span>Mines ('+(wiz.notes.length-kn)+') · '+rupiah(s.mSum)+'</span>'}
+  wiz.notes&&wiz.notes.forEach((x,i)=>{const a=$('wnAmt'+i);if(a)a.textContent=x.amount?rupiah(x.amount):'Rp 0'});
   const n=$('wCatatanEditNotice');
   if(n){const o=wiz.notesOrig||{kSum:0,mSum:0};
     if(s.kSum!==o.kSum||s.mSum!==o.mSum){n.className='notice2 warn';n.innerHTML='⚠ Catatan diubah di payroll ini: kasbon tambahan '+rupiah(o.kSum)+' → <b>'+rupiah(s.kSum)+'</b> · mines '+rupiah(o.mSum)+' → <b>'+rupiah(s.mSum)+'</b>. Angka payroll di bawah sudah mengikuti — periksa potongan kasbon sebelum simpan.'}
@@ -2180,7 +2205,7 @@ function wizNoteField(i,field,val){if(!wiz.notes||!wiz.notes[i])return;wiz.notes
 function wizNoteAdd(type){if(!wiz.notes)wiz.notes=[];const per=$('wPeriod')?$('wPeriod').value:currentMonth();wiz.notes.push({id:crypto.randomUUID(),date:per+'-01',type,amount:0,note:'',createdAt:new Date().toISOString(),_new:true});const w=$('wNotesWrap');if(w)w.innerHTML=wizNotesHTML(per);wizNotesSyncFields()}
 function wizNoteDel(i){if(!wiz.notes)return;wiz.notes.splice(i,1);const per=$('wPeriod')?$('wPeriod').value:currentMonth();const w=$('wNotesWrap');if(w)w.innerHTML=wizNotesHTML(per);wizNotesSyncFields()}
 function wizNotesValidate(per){
-  if(!wiz.editId||!wiz.notes)return true;
+  if(!wiz.notes)return true;
   for(const x of wiz.notes){
     if(String(x.date).slice(0,7)!==per){toast('Tanggal catatan harus di periode '+formatMonthYear(per)+' agar masuk payroll ini.','warn');return false}
     if(!(Number(x.amount)>0)){toast('Nominal catatan wajib lebih dari Rp 0 — isi atau hapus barisnya.','warn');return false}
@@ -2188,7 +2213,7 @@ function wizNotesValidate(per){
   return true;
 }
 function wizNotesApply(empId,per){
-  if(!wiz.editId||!wiz.notes)return;
+  if(!wiz.notes)return;
   const origIds=new Set((wiz.notesOrig&&wiz.notesOrig.ids)||[]);
   db.dailyNotes=(db.dailyNotes||[]).filter(x=>!(origIds.has(x.id)&&x.employeeId===empId));
   wiz.notes.forEach(x=>{const {_new,...rest}=x;db.dailyNotes.push({id:rest.id||crypto.randomUUID(),employeeId:empId,date:rest.date,type:rest.type,amount:Number(rest.amount)||0,note:rest.note||'',createdAt:rest.createdAt||new Date().toISOString()})});
@@ -3138,18 +3163,7 @@ async function downloadExpensesPdf(){showBusy('Menyiapkan PDF…');try{const r=a
 
 /* ================= WIZARD FIXES ================= */
 function wizAbs(t,d){wiz.abs[t]=Math.max(0,(wiz.abs[t]||0)+d);const m={izin:'wIzin',sakit:'wSakit',tk:'wTk'};if($(m[t]))$(m[t]).textContent=wiz.abs[t];wizCalcBox()}
-function wizNoteDetail(empId,per){
-  const kn=db.dailyNotes.filter(n=>n.employeeId===empId&&n.type==='kasbon'&&String(n.date).slice(0,7)===per);
-  const mn=db.dailyNotes.filter(n=>n.employeeId===empId&&n.type==='minus'&&String(n.date).slice(0,7)===per);
-  if(!kn.length&&!mn.length){toast('Tidak ada catatan pada periode ini.','warn');return}
-  const row=n=>`<div class="rrow" style="gap:8px"><span style="white-space:nowrap;flex-shrink:0">${n.date} · ${hariTxt(n.date)}</span><b style="flex:1;text-align:right;max-width:52%;white-space:normal;word-break:break-word;font-weight:600">${n.type==='kasbon'?'Kasbon':'Mines'} · ${esc(n.note||'-')}</b><b class="num" style="white-space:nowrap;flex-shrink:0">${rupiah(n.amount)}</b></div>`;
-  $('imtitle').textContent='Detail Catatan Terintegrasi';
-  $('imbody').innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:4px">Sumber pengisian otomatis kolom kasbon/mines — ${formatMonthYear(per)}</div>`+
-    (kn.length?`<div class="sec-t" style="margin-top:8px">Kasbon (${kn.length})</div>`+kn.map(row).join(''):'')+
-    (mn.length?`<div class="sec-t" style="margin-top:8px">Mines (${mn.length})</div>`+mn.map(row).join(''):'')+
-    `<div class="rtotal" style="margin-top:12px"><span style="font-weight:800">Total terintegrasi</span><b class="num">${rupiah(kn.reduce((s,n)=>s+(+n.amount||0),0)+mn.reduce((s,n)=>s+(+n.amount||0),0))}</b></div>`;
-  $('infoModal').classList.add('on')}
-function wizToStep3(){if(wiz.editId&&wiz.notes&&!wizNotesValidate($('wPeriod')?$('wPeriod').value:currentMonth()))return;if($('wSalary')){wiz.snap=wizCalc();wiz.snap.period=$('wPeriod').value;wiz.snap.kasbonOld=raw($('wKasbon').value);wiz.snap.kasbonNew=raw($('wKasbonNew').value)}
+function wizToStep3(){if(wiz.notes&&!wizNotesValidate($('wPeriod')?$('wPeriod').value:currentMonth()))return;if($('wSalary')){wiz.snap=wizCalc();wiz.snap.period=$('wPeriod').value;wiz.snap.kasbonOld=raw($('wKasbon').value);wiz.snap.kasbonNew=raw($('wKasbonNew').value)}
   wiz.step=3;renderWizard()}
 function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=wiz.editId?((db.payrolls.find(x=>x.id===wiz.editId)||{}).period||s.period||currentMonth()):(s.period||currentMonth());if(!eid){toast('Pilih karyawan dulu.','warn');return}
   if(!guardPeriod(period))return;
@@ -3157,8 +3171,8 @@ function savePayrollWizard(){const s=wiz.snap||{};const eid=wiz.empId,period=wiz
   if(!wiz.editId&&db.payrolls.some(p=>p.employeeId===eid&&p.period===period)){toast('Payroll periode ini sudah terinput — tidak bisa dobel.','err');return}
   const c={salary:s.salary||0,baseSalary:s.baseSalary||s.salary||0,trainingSalary:s.trainingSalary||0,isTraining:!!s.isTraining,kasbon:s.kasbon||0,cut:s.cut||0,mines:s.mines||0,absen:s.absen||0,absLabel:s.absLabel||'Tidak ada',sisa:s.sisa||0,total:s.total||0,received:s.received||0,receivedCustom:s.receivedCustom||0,hasCustomRecv:!!(s.hasCustomRecv||(s.receivedCustom||0)>0)};
   if(c.received<0){toast('Total potongan melebihi gaji.','err');return}
-  if(wiz.editId&&wiz.notes&&!wizNotesValidate(period))return;
-  if(wiz.editId&&wiz.notes){const _ns=wizNoteSums();s.kasbonNew=_ns.kSum;c.mines=_ns.mSum;wizNotesApply(eid,period)}
+  if(wiz.notes&&!wizNotesValidate(period))return;
+  if(wiz.notes){const _ns=wizNoteSums();s.kasbonNew=_ns.kSum;c.mines=_ns.mSum;c.kasbon=(s.kasbonOld||0)+_ns.kSum;wizNotesApply(eid,period)}
   const pic=globalPIC()||'Ricky Wahyudi';
   const obj={id:wiz.editId||crypto.randomUUID(),employeeId:eid,name:e.name,position:e.position,period,salary:c.salary,baseSalary:c.baseSalary||c.salary,trainingSalary:c.trainingSalary||0,isTraining:!!c.isTraining,empStatus:e.status||'',kasbonOld:s.kasbonOld||0,kasbonNew:s.kasbonNew||0,kasbon:c.kasbon,kasbonCut:c.cut,mines:c.mines,izinCount:wiz.abs.izin,sakitCount:wiz.abs.sakit,tkCount:wiz.abs.tk,absent:c.absLabel==='Tidak ada'?'':c.absLabel,absentCut:c.absen,sisaKasbon:c.sisa,totalCut:c.total,received:c.received,receivedFlag:($('wReceived')?$('wReceived').checked:false),receivedCustom:c.receivedCustom||0,hasCustomRecv:!!(c.hasCustomRecv||(c.receivedCustom||0)>0),pic,createdAt:new Date().toISOString()};
   if(wiz.editId){const i=db.payrolls.findIndex(x=>x.id===wiz.editId);if(i>=0)db.payrolls[i]=obj}else db.payrolls.push(obj);
