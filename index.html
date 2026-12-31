@@ -677,7 +677,9 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
   .bnav button,.btn,.chip,.iconbtn,.perdd-btn,.perdd-it{transition:none!important}
 }
 
-/* ===== SIMULASI SESI GAJIAN v1.3.0 ===== */
+/* ===== SIMULASI SESI GAJIAN v1.3.1 (tombol khusus di Payroll) ===== */
+.simbtn{margin-bottom:12px;border:1.5px dashed var(--green);background:var(--green-soft);color:var(--text);flex-direction:column;gap:2px;padding:10px 16px}
+.simbtn .sb2{font-size:12px;font-weight:600;color:var(--muted)}
 .simnote{background:var(--green-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:12px}
 .simchips{flex-wrap:wrap}
 .simhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -847,6 +849,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
         <button class="iconbtn" onclick="openAbsenAmounts()">⚙️</button>
       </div>
     </div>
+    <button class="btn sec simbtn" onclick="go('simulasi')"><span>🧪 Simulasi Sesi Gajian</span><span class="sb2">Test kloter sebelum diterbitkan · tidak masuk laporan</span></button>
     <div class="wprog"><i id="wp1" class="on"></i><i id="wp2"></i><i id="wp3"></i></div>
     <div id="wizBody"></div>
   </section>
@@ -874,7 +877,6 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
       <div><div class="ttl">Lainnya</div><div class="sub">Menu & pengaturan</div></div>
       <button class="iconbtn" data-themebtn onclick="toggleTheme()">☀️</button>
     </div>
-    <button class="mrow" onclick="go('simulasi')"><div class="mi">🧮</div><div class="mt"><b>Simulasi sesi gajian</b><div>Atur kloter & urutan gajian (simulasi saja)</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('pengeluaran')"><div class="mi">💸</div><div class="mt"><b>Pengeluaran harian</b><div>Catat dan ekspor pengeluaran</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('slip')"><div class="mi">🧾</div><div class="mt"><b>Slip gaji</b><div>Unduh, bagikan, atau ZIP per periode</div></div><span class="arr">›</span></button>
     <button class="mrow" onclick="go('laporan')"><div class="mi">📊</div><div class="mt"><b>Laporan gaji</b><div>Ringkasan per periode & jabatan</div></div><span class="arr">›</span></button>
@@ -886,7 +888,7 @@ html[data-theme="dark"] .rprog-t{color:#4ade80}
 
   <!-- SIMULASI SESI GAJIAN -->
   <section class="screen" id="s-simulasi">
-    <div class="backrow"><button class="iconbtn" onclick="go('lainnya')">←</button><div><div class="ttl">Simulasi Sesi Gajian</div><div class="sub">Siapa gajian duluan, berapa kas per kloter</div></div></div>
+    <div class="backrow"><button class="iconbtn" onclick="go('payroll')">←</button><div><div class="ttl">Simulasi Sesi Gajian</div><div class="sub">Siapa gajian duluan, berapa kas per kloter</div></div></div>
     <div class="simnote">🧮 <b>Simulasi saja.</b> Pengaturan sesi dan hitungan di halaman ini <b>tidak masuk Laporan Gaji bulanan</b> dan tidak mengubah payroll. Urutan sesi = urutan gajian.</div>
     <div class="chips simchips" id="simChips"></div>
     <div id="simBody"></div>
@@ -1186,7 +1188,7 @@ function go(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('s-'+name).classList.add('on');
   window.scrollTo(0,0);
-  const mainTab=['beranda','karyawan','payroll','riwayat','lainnya'].includes(name)?name:null;
+  const mainTab=['beranda','karyawan','payroll','riwayat','lainnya'].includes(name)?name:(['simulasi','sesikelola'].includes(name)?'payroll':null);
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===mainTab));
   $('fabExp').style.display=name==='pengeluaran'?'flex':'none';
   $('fabRa').style.display=name==='reward'?'flex':'none';
@@ -1210,7 +1212,7 @@ function renderScreen(n){
 function renderAll(){renderScreen(curTab)}
 
 
-/* ================= SIMULASI SESI GAJIAN v1.3.0 (simulasi saja) =================
+/* ================= SIMULASI SESI GAJIAN v1.3.1 (simulasi saja, tombol di Payroll) =================
    Sesi custom + orangnya + urutan gajian. TIDAK menulis payroll records,
    TIDAK masuk Laporan Gaji bulanan/PDF/wizard/Beranda/lonceng.
    Data: db.simSessions [{id,name}] (urutan array = urutan gajian),
@@ -1468,7 +1470,7 @@ async function askNotifPerm(){try{if(!('Notification' in window))return toast('P
 async function notifyDevice(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png'};if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}}
 function retrySaveNow(){if(typeof saveDB==='function')saveDB()}
 /* ===== VERSI + PEMBARUAN + TENTANG 2026-12-04 ===== */
-const APP_VERSION='1.3.0';const APP_BUILD='1 Januari 2027';
+const APP_VERSION='1.3.1';const APP_BUILD='1 Januari 2027';
 let _latestInfo=null;
 function verCmp(a,b){const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0}
 async function fetchLatest(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
@@ -1487,7 +1489,8 @@ function renderAbout(){const el=$('aboutBody');if(!el)return;const info=_latestI
   <div class="notice2 ${hasNew?'warn':'ok'}" style="margin-top:12px">${hasNew?('🎉 Versi baru '+esc(info.version)+' tersedia — '+esc(info.notes||'')):(info?'✓ Aplikasi sudah versi terbaru.':'Ketuk "Periksa pembaruan" untuk memeriksa versi terbaru.')}</div>
   <div style="display:grid;gap:10px;margin-top:12px"><button class="btn pri" onclick="checkUpdate(true)">🔄 Periksa pembaruan</button>${hasNew?`<button class="btn sec" onclick="applyUpdate()">⬆ Perbarui sekarang (v${esc(info.version)})</button>`:''}<a class="btn sec" style="text-decoration:none;text-align:center" href="./${esc((info&&info.apk)||'Payroll-SPBU-34-17603.apk')}" download>↓ Unduh APK terbaru${info?(' (v'+esc(info.version)+')'):''}</a></div>
   <div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:15px">Riwayat versi</div>
-  <div class="chg"><div class="cv">Versi 1.3.0</div><div class="cd">1 Januari 2027</div><ul><li>Fitur baru <b>Simulasi Sesi Gajian</b> di menu Lainnya: buat sesi/kloter sendiri (nama bebas, urutan bisa diatur), tentukan siapa saja orangnya dan siapa gajian duluan, lalu lihat kebutuhan kas per kloter.</li><li>Simulasi saja: pengaturan sesi tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li><li>Data karyawan kini punya <b>tanggal mulai kerja</b> dengan keterangan <b>masa kerja</b> otomatis (mis. "Masa kerja 2 tahun 3 bulan") di kartu dan profil karyawan.</li></ul></div>
+  <div class="chg"><div class="cv">Versi 1.3.1</div><div class="cd">1 Januari 2027</div><ul><li><b>Simulasi Sesi Gajian</b> kini hanya ada di bagian <b>Payroll</b>, lewat tombol khusus "🧪 Simulasi Sesi Gajian" — untuk test kloter sebelum diterbitkan.</li><li>Kolom sesi di form data karyawan dan menu Simulasi di Lainnya dihapus. Penugasan sesi yang sudah diatur tetap tersimpan dan diatur dari Kelola sesi di dalam simulasi.</li><li>Tetap simulasi saja: tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li></ul></div>
+  <div class="chg"><div class="cv">Versi 1.3.0</div><div class="cd">1 Januari 2027</div><ul><li>Fitur baru <b>Simulasi Sesi Gajian</b>: buat sesi/kloter sendiri (nama bebas, urutan bisa diatur), tentukan siapa saja orangnya dan siapa gajian duluan, lalu lihat kebutuhan kas per kloter.</li><li>Simulasi saja: pengaturan sesi tidak masuk Laporan Gaji bulanan, tidak mengubah payroll, slip, maupun PDF.</li><li>Data karyawan kini punya <b>tanggal mulai kerja</b> dengan keterangan <b>masa kerja</b> otomatis (mis. "Masa kerja 2 tahun 3 bulan") di kartu dan profil karyawan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.2</div><div class="cd">18 Desember 2026</div><ul><li>Menu periode di Beranda diperbaiki: pilihan periode kini tampil utuh di bawah tombolnya, tidak lagi bergeser atau terpotong.</li><li>Animasi perpindahan halaman dibuat lebih ringan dan smooth, dengan umpan balik ketuk yang cepat.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.1</div><div class="cd">8 Desember 2026</div><ul><li>Catatan kasbon/mines yang berubah setelah payroll tersimpan kini terdeteksi: lonceng memberi tahu payroll yang belum selaras, dan Ubah payroll menyamakan kasbon tambahan dengan total Catatan terkini (mines bisa disamakan dengan satu ketuk).</li><li>Catatan pada periode terkunci tidak bisa ditambah, diubah, atau dihapus.</li><li>Kasbon periode sebelumnya pada slip dan laporan selalu mengikuti sisa kasbon bulan sebelumnya yang terkini, sehingga kasbon lama + kasbon tambahan = total kasbon — termasuk saat payroll lama dibuka lewat Ubah untuk menyembuhkan angka kasbon lama yang basi: ringkasan Ubah kini menampilkan kasbon lama terkini, sehingga total, sisa, dan gaji diterima tidak berubah oleh penyembuhan.</li></ul></div>
   <div class="chg"><div class="cv">Versi 1.2.0</div><div class="cd">4 Desember 2026</div><ul><li>Foto profil karyawan tampil di Riwayat, sama seperti di Payroll.</li><li>Notifikasi pembaruan: versi baru bisa langsung diperbarui / APK diunduh.</li><li>Halaman Tentang dengan info versi & riwayat perubahan.</li></ul></div>
@@ -1564,7 +1567,7 @@ function saveEmployeeFromSheet(){const id=$('eId').value,name=$('eName').value.t
   const dup=db.employees.find(e=>e.id!==id&&e.name.trim().toLowerCase()===name.toLowerCase());
   if(dup){err.textContent='Nama "'+name+'" sudah terdaftar.';err.classList.add('on');return}
   const photo=empPhotoTemp||'';
-  const extra={simSessionId:$('eSimSession')?.value||'',startDate:$('eStartDate')?.value||'',birthDate:$('eBirth').value,gender:$('eGender').value,marital:$('eMarital').value,phone:$('ePhone').value.trim(),email:$('eEmail').value.trim(),address:$('eAddress').value.trim()};
+  const extra={startDate:$('eStartDate')?.value||'',birthDate:$('eBirth').value,gender:$('eGender').value,marital:$('eMarital').value,phone:$('ePhone').value.trim(),email:$('eEmail').value.trim(),address:$('eAddress').value.trim()};
   if(id){const e=db.employees.find(x=>x.id===id);Object.assign(e,{name,position:pos,salary,trainingSalary,status,photo},extra)}
   else db.employees.push(Object.assign({id:crypto.randomUUID(),name,position:pos,salary,trainingSalary,kasbon:0,status,photo},extra));
   saveDB();closeSheet();renderEmployees();renderBeranda();toast('Data karyawan berhasil disimpan.')}
@@ -1917,7 +1920,6 @@ function openEmpSheet(id){const e=db.employees.find(x=>x.id===id)||{};
   <div class="field"><label>Email</label><input class="inp" id="eEmail" type="email" value="${esc(e.email||'')}" placeholder="email@contoh.com"></div>
   <div class="field"><label>Alamat</label><input class="inp" id="eAddress" value="${esc(e.address||'')}" placeholder="Alamat tempat tinggal"></div>
   <div class="field"><label>Status</label><select class="inp" id="eStatus" onchange="toggleTrainingField()">${['Aktif','Training','Nonaktif'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
-  <div class="field"><label>Sesi gajian (simulasi)</label><select class="inp" id="eSimSession"><option value="" ${!e.simSessionId?'selected':''}>Belum diatur</option>${getSimSessions().map(x=>`<option value="${esc(x.id)}" ${e.simSessionId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div style="font-size:12.5px;color:var(--muted);margin-top:6px">Hanya untuk Simulasi Sesi Gajian, tidak masuk Laporan Gaji bulanan.</div></div>
   <button class="btn pri" onclick="saveEmployeeFromSheet()">Simpan</button>`)}
 function openEmpDetail(id,tab){tab=tab||'profil';const e=db.employees.find(x=>x.id===id);if(!e)return;
   const notes=db.dailyNotes.filter(n=>n.employeeId===id).sort((a,b)=>b.date.localeCompare(a.date));

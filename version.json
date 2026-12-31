@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "build": "2027-01-01",
   "apk": "Payroll-SPBU-34-17603.apk",
-  "notes": "Fitur baru Simulasi Sesi Gajian (kloter custom, hanya simulasi, tidak masuk Laporan Gaji) dan tanggal mulai kerja + masa kerja otomatis di data karyawan."
+  "notes": "Simulasi Sesi Gajian kini hanya di bagian Payroll lewat tombol khusus (untuk test kloter sebelum diterbitkan); kolom sesi di data karyawan dihapus, penugasan sesi yang sudah ada tetap tersimpan."
 }
